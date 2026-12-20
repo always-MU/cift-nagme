@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Çift Nağme">
-<meta name="theme-color" content="#f6f3ec">
+<meta name="theme-color" content="#f2e8d3">
 <title>Çift Nağme</title>
 <style>
 @font-face{font-family:'Bungee';src:url(fonts/bungee-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
@@ -163,6 +163,25 @@ body{background:radial-gradient(120% 80% at 50% 0,#fffdf8,var(--paper) 60%,#ece6
 .pick button.mode{opacity:.8;box-shadow:0 4px 0 rgba(20,35,58,.18)}
 .btn.opt.ok,.btn.opt.no{box-shadow:none}
 .code{text-shadow:3px 3px 0 var(--night)}
+
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(20,35,58,.08);font-size:18px;line-height:1;overflow:hidden;vertical-align:middle;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.on{box-shadow:0 0 0 2px #2a8f7a}
+.avatar.big{width:64px;height:64px;font-size:38px;display:flex;margin:4px auto 8px}
+.profile{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}
+.avgrid button{aspect-ratio:1;border-radius:50%;font-size:22px;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(20,35,58,.06);border:2px solid transparent}
+.avgrid button[aria-pressed=true]{border-color:#2a8f7a;background:rgba(42,143,122,.15)}
+.avgrid img{width:100%;height:100%;object-fit:cover}
+.scores .avatar{margin-bottom:4px}
+/* ===== Vanilya zemin + net butonlar (2026-12-20) ===== */
+:root{--paper:#f2e8d3}
+body{background:radial-gradient(120% 80% at 50% 0,#fbf4e4,var(--paper) 58%,#e8d9bc);background-color:var(--paper)}
+.startbar{background:linear-gradient(rgba(242,232,211,0),var(--paper) 35%)}
+.pick button,.btn.opt{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.13),0 0 0 1.5px rgba(20,35,58,.13) inset}
+.profile,.corner,.hud button,.now,.song,.scores div{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.1),0 0 0 1.5px rgba(20,35,58,.12) inset}
+.pick button[aria-pressed="true"]{background:var(--plum);color:#fff;box-shadow:3px 3px 0 var(--gold)}
+#sources{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body>
@@ -244,10 +263,402 @@ if (!window.Nagme) window.Nagme = {
 <script>
 const $ = s => document.querySelector(s);
 const native = window.Nagme;
+/* ===== Avatar ===== */
+const AV_CHARS = {"c1":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23ffe3b3%22%2F%3E%3Cpath%20d%3D%22M26%2040%2030%2014%2046%2030Z%20M74%2040%2070%2014%2054%2030Z%22%20fill%3D%22%23f08a3c%22%2F%3E%3Cpath%20d%3D%22M30%2034%2032%2022%2040%2030Z%20M70%2034%2068%2022%2060%2030Z%22%20fill%3D%22%23ffc1a1%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2256%22%20rx%3D%2230%22%20ry%3D%2227%22%20fill%3D%22%23f39a4a%22%2F%3E%3Cpath%20d%3D%22M38%2034l4%208M50%2031v9M62%2034l-4%208%22%20stroke%3D%22%23d9702a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M34%2050q5%20-5%2010%200M56%2050q5%20-5%2010%200%22%20stroke%3D%22%231f2430%22%20stroke-width%3D%222.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47%2059h6l-3%203z%22%20fill%3D%22%23e2566a%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2269%22%20rx%3D%226%22%20ry%3D%226%22%20fill%3D%22%234a1f2a%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2271.7%22%20rx%3D%223.5999999999999996%22%20ry%3D%222.4000000000000004%22%20fill%3D%22%23ff7a8a%22%2F%3E%3Cpath%20d%3D%22M22%2060h12M22%2066l12-2M78%2060H66M78%2066l-12-2%22%20stroke%3D%22%237a3d14%22%20stroke-width%3D%221.4%22%2F%3E%3Cg%20transform%3D%22rotate(-20%2074%2070)%22%3E%3Crect%20x%3D%2271%22%20y%3D%2270%22%20width%3D%226%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%233a3f4b%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2266%22%20r%3D%228%22%20fill%3D%22%239aa3b2%22%2F%3E%3Cpath%20d%3D%22M68%2064h12M68%2068h12%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2212%22%20y%3D%2226%22%20font-size%3D%2216%22%20fill%3D%22%23e2566a%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3C%2Fsvg%3E","c2":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23cdeee6%22%2F%3E%3Cpath%20d%3D%22M22%2046%2026%2012%2046%2034Z%20M78%2046%2074%2012%2054%2034Z%22%20fill%3D%22%23e8643c%22%2F%3E%3Cpath%20d%3D%22M28%2040%2030%2022%2040%2034Z%20M72%2040%2070%2022%2060%2034Z%22%20fill%3D%22%23fff1e6%22%2F%3E%3Cpath%20d%3D%22M20%2050c0-22%2013-30%2030-30s30%208%2030%2030l-4%2014-26%2018-26-18z%22%20fill%3D%22%23ee7444%22%2F%3E%3Cpath%20d%3D%22M28%2060c6%2010%2014%2016%2022%2020%208-4%2016-10%2022-20-8%204-14%202-22%202s-14%202-22-2z%22%20fill%3D%22%23fff6ee%22%2F%3E%3Cpath%20d%3D%22M18%2052c0-26%2014-38%2032-38s32%2012%2032%2038%22%20stroke%3D%22%232b3a55%22%20stroke-width%3D%225%22%20fill%3D%22none%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2246%22%20width%3D%2212%22%20height%3D%2220%22%20rx%3D%226%22%20fill%3D%22%232b3a55%22%2F%3E%3Crect%20x%3D%2277%22%20y%3D%2246%22%20width%3D%2212%22%20height%3D%2220%22%20rx%3D%226%22%20fill%3D%22%232b3a55%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2250%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23ffb42e%22%2F%3E%3Crect%20x%3D%2279%22%20y%3D%2250%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23ffb42e%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2246%22%20r%3D%224%22%20fill%3D%22%231f2430%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2246%22%20r%3D%224%22%20fill%3D%22%231f2430%22%2F%3E%3Ccircle%20cx%3D%2240.3%22%20cy%3D%2244.7%22%20r%3D%221.3%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2262.3%22%20cy%3D%2244.7%22%20r%3D%221.3%22%20fill%3D%22%23fff%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%224%22%20ry%3D%223%22%20fill%3D%22%231f2430%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2270%22%20rx%3D%226%22%20ry%3D%225%22%20fill%3D%22%234a1f2a%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2272.25%22%20rx%3D%223.5999999999999996%22%20ry%3D%222%22%20fill%3D%22%23ff7a8a%22%2F%3E%3Ctext%20x%3D%2276%22%20y%3D%2224%22%20font-size%3D%2216%22%20fill%3D%22%232b3a55%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3C%2Fsvg%3E","c3":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23ffd6dc%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2228%22%20r%3D%2211%22%20fill%3D%22%238a5a3b%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2228%22%20r%3D%2211%22%20fill%3D%22%238a5a3b%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2228%22%20r%3D%225%22%20fill%3D%22%23c9926b%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2228%22%20r%3D%225%22%20fill%3D%22%23c9926b%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2255%22%20rx%3D%2231%22%20ry%3D%2229%22%20fill%3D%22%239a6644%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2266%22%20rx%3D%2215%22%20ry%3D%2212%22%20fill%3D%22%23d8a77f%22%2F%3E%3Cpath%20d%3D%22M28%2044h44%22%20stroke%3D%22%2314233a%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2240%22%20width%3D%2218%22%20height%3D%2211%22%20rx%3D%224%22%20fill%3D%22%2314233a%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%2240%22%20width%3D%2218%22%20height%3D%2211%22%20rx%3D%224%22%20fill%3D%22%2314233a%22%2F%3E%3Cpath%20d%3D%22M31%2043l5%200%22%20stroke%3D%22%235b7bb0%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M57%2043l5%200%22%20stroke%3D%22%235b7bb0%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2259%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%232a1a12%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2270%22%20rx%3D%227%22%20ry%3D%226%22%20fill%3D%22%234a1f2a%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2272.7%22%20rx%3D%224.2%22%20ry%3D%222.4000000000000004%22%20fill%3D%22%23ff7a8a%22%2F%3E%3Cpath%20d%3D%22M40%2022l4-10%203%208%203-11%203%2011%203-8%204%2010z%22%20fill%3D%22%23ff5d73%22%2F%3E%3Ctext%20x%3D%2280%22%20y%3D%2282%22%20font-size%3D%2216%22%20fill%3D%22%2314233a%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3C%2Fsvg%3E","c4":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23fff3c4%22%2F%3E%3Cpath%20d%3D%22M50%2018c-4-8%202-12%206-10-4%202-3%206-2%2010z%22%20fill%3D%22%23ff5d73%22%2F%3E%3Cpath%20d%3D%22M46%2020c-6-6-2-12%203-11-3%203-2%207%200%2010z%22%20fill%3D%22%23ffb42e%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2256%22%20rx%3D%2229%22%20ry%3D%2231%22%20fill%3D%22%234aa3df%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2266%22%20rx%3D%2217%22%20ry%3D%2218%22%20fill%3D%22%23cfe9fb%22%2F%3E%3Cpath%20d%3D%22M22%2060c-8%204-10%2014-6%2018%206-2%2010-8%2010-14z%20M78%2060c8%204%2010%2014%206%2018-6-2-10-8-10-14z%22%20fill%3D%22%233388c4%22%2F%3E%3Cpath%20d%3D%22M35%2044q5%20-5%2010%200M55%2044q5%20-5%2010%200%22%20stroke%3D%22%231f2430%22%20stroke-width%3D%222.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M37%2038l6%202M63%2038l-6%202%22%20stroke%3D%22%231f2430%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M41%2052%2050%2050%2059%2052%2050%2058z%22%20fill%3D%22%23ffb42e%22%2F%3E%3Cpath%20d%3D%22M42%2058%2050%2070%2058%2058%2050%2062z%22%20fill%3D%22%23f08a1c%22%2F%3E%3Cpath%20d%3D%22M44%2059%2050%2066%2056%2059z%22%20fill%3D%22%234a1f2a%22%2F%3E%3Ctext%20x%3D%2214%22%20y%3D%2230%22%20font-size%3D%2216%22%20fill%3D%22%23ff5d73%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%2222%22%20font-size%3D%2216%22%20fill%3D%22%234aa3df%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3C%2Fsvg%3E","c5":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23d9f2d0%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2233%22%20r%3D%2210%22%20fill%3D%22%231f2430%22%2F%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%2233%22%20r%3D%2210%22%20fill%3D%22%231f2430%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2256%22%20rx%3D%2231%22%20ry%3D%2228%22%20fill%3D%22%23fbfbf7%22%2F%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2250%22%20rx%3D%228%22%20ry%3D%2210%22%20transform%3D%22rotate(25%2038%2050)%22%20fill%3D%22%231f2430%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2250%22%20rx%3D%228%22%20ry%3D%2210%22%20transform%3D%22rotate(-25%2062%2050)%22%20fill%3D%22%231f2430%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2250%22%20r%3D%223.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2250%22%20r%3D%223.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2239.5%22%20cy%3D%2250.5%22%20r%3D%222%22%20fill%3D%22%231f2430%22%2F%3E%3Ccircle%20cx%3D%2260.5%22%20cy%3D%2250.5%22%20r%3D%222%22%20fill%3D%22%231f2430%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2261%22%20rx%3D%224%22%20ry%3D%223%22%20fill%3D%22%231f2430%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2271%22%20rx%3D%226%22%20ry%3D%225%22%20fill%3D%22%234a1f2a%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2273.25%22%20rx%3D%223.5999999999999996%22%20ry%3D%222%22%20fill%3D%22%23ff7a8a%22%2F%3E%3Cpath%20d%3D%22M24%2034c2-14%2012-20%2026-20s24%206%2026%2020z%22%20fill%3D%22%232a8f7a%22%2F%3E%3Cpath%20d%3D%22M50%2034c10%200%2024-2%2034%202-8%204-20%204-34%202z%22%20fill%3D%22%231f6b5b%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2216%22%20r%3D%223%22%20fill%3D%22%23ffb42e%22%2F%3E%3Cg%20transform%3D%22rotate(-20%2074%2070)%22%3E%3Crect%20x%3D%2271%22%20y%3D%2270%22%20width%3D%226%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%233a3f4b%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2266%22%20r%3D%228%22%20fill%3D%22%239aa3b2%22%2F%3E%3Cpath%20d%3D%22M68%2064h12M68%2068h12%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E","c6":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23e3e0ff%22%2F%3E%3Cpath%20d%3D%22M50%2022V10%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23ff5d73%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2222%22%20width%3D%2260%22%20height%3D%2254%22%20rx%3D%2214%22%20fill%3D%22%23b8c2d6%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2228%22%20width%3D%2248%22%20height%3D%2230%22%20rx%3D%229%22%20fill%3D%22%232b3a55%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2243%22%20r%3D%226%22%20fill%3D%22%237ef0d0%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2243%22%20r%3D%226%22%20fill%3D%22%237ef0d0%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2243%22%20r%3D%222.5%22%20fill%3D%22%232b3a55%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2243%22%20r%3D%222.5%22%20fill%3D%22%232b3a55%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2262%22%20width%3D%2228%22%20height%3D%2210%22%20rx%3D%225%22%20fill%3D%22%232b3a55%22%2F%3E%3Cpath%20d%3D%22M40%2067h3M46%2064v6M52%2063v8M58%2065v4%22%20stroke%3D%22%23ffb42e%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2240%22%20width%3D%228%22%20height%3D%2218%22%20rx%3D%224%22%20fill%3D%22%239aa3b2%22%2F%3E%3Crect%20x%3D%2280%22%20y%3D%2240%22%20width%3D%228%22%20height%3D%2218%22%20rx%3D%224%22%20fill%3D%22%239aa3b2%22%2F%3E%3Cpath%20d%3D%22M28%2082h44%22%20stroke%3D%22%239aa3b2%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Ctext%20x%3D%2276%22%20y%3D%2224%22%20font-size%3D%2216%22%20fill%3D%22%236c5ce7%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3Ctext%20x%3D%2210%22%20y%3D%2282%22%20font-size%3D%2216%22%20fill%3D%22%236c5ce7%22%20font-family%3D%22sans-serif%22%3E%E2%99%AA%3C%2Ftext%3E%3C%2Fsvg%3E"};
+const AVATARS = ['💿','🎧','🎤','🎸','🥁','🎹','🎷','🎻','🦁','🦄','👑','😎'];
+/* Değerler: 'google' | 'foto' (sadece bu telefonda, cn.avphoto) | c1..c6 | emoji. Düelloya sadece karakter/emoji gider, fotoğraf gitmez. */
+function avatarOf(v) {
+  const u = load('cn.user', null);
+  if (v === 'google' && u && u.photo) return { e: '💿', p: u.photo };
+  if (v === 'foto' && load('cn.avphoto', '')) return { e: '💿', p: load('cn.avphoto', '') };
+  if (AV_CHARS[v]) return { e: v, p: AV_CHARS[v] };
+  return { e: AVATARS.includes(v) ? v : '💿', p: '' };
+}
+const myAvatar = () => avatarOf(load('cn.avatar', ''));
+const publicAvatar = () => { const v = load('cn.avatar', ''); return AV_CHARS[v] || AVATARS.includes(v) ? v : '💿'; };
+function avatarEl(a, cls) {
+  const el = make('span', 'avatar' + (cls ? ' ' + cls : ''));
+  a = a || {};
+  if (a.p) { const im = document.createElement('img'); im.src = a.p; im.alt = ''; im.referrerPolicy = 'no-referrer';
+    im.onerror = () => { el.textContent = '💿'; }; el.append(im); }
+  else el.textContent = a.e || '💿';
+  return el;
+}
+function pickPhoto(done) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const n = 160, c = document.createElement('canvas'); c.width = c.height = n;
+      const s = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, n, n);
+      URL.revokeObjectURL(url);
+      try { save('cn.avphoto', c.toDataURL('image/jpeg', .82)); save('cn.avatar', 'foto'); } catch (e) {}
+      renderHome(); done();
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  };
+  inp.click();
+}
+function avatarPicker(onPick) {
+  const u = load('cn.user', null), cur = load('cn.avatar', '') || '💿', grid = make('div', 'avgrid');
+  const opts = (u && u.photo ? ['google'] : []).concat(load('cn.avphoto', '') ? ['foto'] : [], Object.keys(AV_CHARS), AVATARS);
+  grid.append(...opts.map(v => {
+    const b = make('button', ''), a = avatarOf(v);
+    if (a.p) { const im = document.createElement('img'); im.src = a.p; im.alt = ''; im.referrerPolicy = 'no-referrer'; b.append(im); }
+    else b.textContent = a.e;
+    b.setAttribute('aria-pressed', v === cur);
+    b.onclick = () => { save('cn.avatar', v); renderHome(); onPick(); };
+    return b;
+  }));
+  const up = make('button', 'btn ghost', tx('📷 Fotoğraf yükle'));
+  up.onclick = () => pickPhoto(onPick);
+  const wrap = make('div', ''); wrap.append(grid, up);
+  if (load('cn.avphoto', '')) wrap.append(make('p', 'note', tx('Fotoğrafın sadece bu telefonda kalır, kimseye gönderilmez.')));
+  return wrap;
+}
+
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const rand = n => Math.floor(Math.random() * n);
 const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* ===== Ses kategorileri: 🥁 Ritim · 🌩️ Doğa · 🦁 Hayvanlar · 👾 8-Bit Oyun =====
+   Bütün sesler telefonda Web Audio (OfflineAudioContext) ile üretilir: dosya yok, internet yok, lisans derdi yok.
+   Her ses kendi kimliğinden tohumlanır; iki telefonda (düello) aynı ses aynı duyulur. */
+const FxSounds = (() => {
+  const SR = 22050, cache = new Map();
+  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  /* --- küçük ses atölyesi: her render için yeni bir tane --- */
+  function kit(ctx, R, dur) {
+    const master = ctx.createGain(); master.connect(ctx.destination);
+    const len = Math.ceil(ctx.sampleRate * Math.min(dur + 0.5, 6));
+    const bufs = {};
+    function nbuf(kind) {
+      if (bufs[kind]) return bufs[kind];
+      const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = R() * 2 - 1;
+        if (kind === 'white') d[i] = w;
+        else if (kind === 'pink') { b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
+        else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+      }
+      return bufs[kind] = b;
+    }
+    let revNode = null;
+    function reverb(sec = 1.6, mix = 0.3) {
+      const c = ctx.createConvolver(), n = Math.ceil(ctx.sampleRate * sec), ir = ctx.createBuffer(1, n, ctx.sampleRate), d = ir.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, 3);
+      c.buffer = ir; const g = ctx.createGain(); g.gain.value = mix; c.connect(g).connect(master);
+      return revNode = c;
+    }
+    const dest = () => master;
+    function env(g, t, a, peak, hold, rel, curve = 'exp') {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + a);
+      g.gain.setValueAtTime(peak, t + a + hold);
+      if (curve === 'exp') g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + rel);
+      else g.gain.linearRampToValueAtTime(0.0001, t + a + hold + rel);
+    }
+    function route(node, o) {
+      node.connect(o.to || master);
+      if (o.rev && revNode) { const s = ctx.createGain(); s.gain.value = o.rev; node.connect(s).connect(revNode); }
+    }
+    /* filtreli gürültü: o = {kind, type, f, Q, f2, peak, a, hold, rel, curve} */
+    function noise(t, o = {}) {
+      const s = ctx.createBufferSource(); s.buffer = nbuf(o.kind || 'white'); s.loop = true;
+      const total = (o.a || 0.005) + (o.hold || 0) + (o.rel || 0.2);
+      let node = s, f = null;
+      if (o.type) {
+        f = ctx.createBiquadFilter(); f.type = o.type; f.frequency.setValueAtTime(o.f || 1000, t); f.Q.value = o.Q || 0.7;
+        if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + total);
+        node.connect(f); node = f;
+      }
+      if (o.type2) { const f2 = ctx.createBiquadFilter(); f2.type = o.type2; f2.frequency.value = o.ff2 || 200; node.connect(f2); node = f2; }
+      const g = ctx.createGain(); env(g, t, o.a || 0.005, o.peak || 0.5, o.hold || 0, o.rel || 0.2, o.curve);
+      node.connect(g); route(g, o);
+      s.start(t, R() * 1.5); s.stop(t + total + 0.05);
+      return { f, g };
+    }
+    /* osilatör: o = {type, f2, glide, peak, a, hold, rel, vib:[hz,cents], filt:[type,f,Q], pts:[[dt,f],...]} */
+    function tone(t, f, o = {}) {
+      const s = ctx.createOscillator(); s.type = o.type || 'sine';
+      const total = (o.a || 0.005) + (o.hold || 0) + (o.rel || 0.2);
+      s.frequency.setValueAtTime(f, t);
+      if (o.pts) for (const [dt, v] of o.pts) s.frequency.exponentialRampToValueAtTime(v, t + dt);
+      else if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || total));
+      if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg).connect(s.detune); l.start(t); l.stop(t + total + 0.05); }
+      let node = s;
+      if (o.filt) { const fl = ctx.createBiquadFilter(); fl.type = o.filt[0]; fl.frequency.value = o.filt[1]; fl.Q.value = o.filt[2] || 0.7; node.connect(fl); node = fl; }
+      const g = ctx.createGain(); env(g, t, o.a || 0.005, o.peak || 0.3, o.hold || 0, o.rel || 0.2, o.curve);
+      node.connect(g); route(g, o);
+      s.start(t); s.stop(t + total + 0.05);
+      return { s, g };
+    }
+    /* ses telleri: testere dişi + formant süzgeçleri (hayvan sesleri) */
+    function voice(t, pts, o = {}) {
+      const dur = pts[pts.length - 1][0], s = ctx.createOscillator(); s.type = o.type || 'sawtooth';
+      s.frequency.setValueAtTime(pts[0][1], t);
+      for (const [dt, v] of pts.slice(1)) s.frequency.linearRampToValueAtTime(v, t + dt);
+      if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg).connect(s.detune); l.start(t); l.stop(t + dur + 0.1); }
+      const sum = ctx.createGain(); sum.gain.value = 1;
+      for (const [ff, q, gg, ff2] of o.form || [[700, 4, 1]]) {
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(ff, t); bp.Q.value = q;
+        if (ff2) bp.frequency.linearRampToValueAtTime(ff2, t + dur);
+        const fg = ctx.createGain(); fg.gain.value = gg; s.connect(bp).connect(fg).connect(sum);
+      }
+      let node = sum;
+      if (o.rough) { /* hırıltı: düzensiz genlik */
+        const am = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
+        l.type = 'square'; l.frequency.value = o.rough[0]; lg.gain.value = o.rough[1]; am.gain.value = 1 - o.rough[1] / 2;
+        l.connect(lg).connect(am.gain); sum.connect(am); node = am; l.start(t); l.stop(t + dur + 0.1);
+      }
+      const g = ctx.createGain(); env(g, t, o.a || 0.05, o.peak || 0.5, Math.max(0, dur - (o.a || 0.05) - (o.rel || 0.15)), o.rel || 0.15);
+      node.connect(g); route(g, o);
+      if (o.breath) noise(t, { type: 'bandpass', f: o.breath[0], Q: 1, peak: o.breath[1], a: o.a || 0.05, hold: Math.max(0, dur - 0.2), rel: 0.15, to: o.to, rev: o.rev });
+      s.start(t); s.stop(t + dur + 0.1);
+    }
+    return { R, ctx, noise, tone, voice, reverb, dest, master };
+  }
+
+  /* ===== 🥁 Ritim: davul seti + pattern dili ===== */
+  const DRUM = {
+    k: (K, t, v) => { K.tone(t, 150, { f2: 45, glide: 0.12, peak: 0.9 * v, a: 0.002, rel: 0.28 }); K.noise(t, { type: 'lowpass', f: 900, peak: 0.25 * v, rel: 0.02 }); },
+    s: (K, t, v) => { K.tone(t, 220, { f2: 160, peak: 0.35 * v, a: 0.002, rel: 0.1, type: 'triangle' }); K.noise(t, { type: 'highpass', f: 1500, peak: 0.55 * v, rel: 0.17 }); },
+    h: (K, t, v) => K.noise(t, { type: 'highpass', f: 7000, peak: 0.28 * v, rel: 0.04 }),
+    o: (K, t, v) => K.noise(t, { type: 'highpass', f: 6500, peak: 0.25 * v, rel: 0.32 }),
+    c: (K, t, v) => { for (const d of [0, 0.011, 0.023]) K.noise(t + d, { type: 'bandpass', f: 1200, Q: 1.2, peak: 0.6 * v, rel: d ? 0.03 : 0.13 }); },
+    r: (K, t, v) => { K.tone(t, 1700, { peak: 0.3 * v, rel: 0.03, type: 'square', filt: ['bandpass', 1700, 6] }); K.noise(t, { type: 'bandpass', f: 3000, Q: 3, peak: 0.2 * v, rel: 0.02 }); },
+    t: (K, t, v) => K.tone(t, 210, { f2: 120, peak: 0.6 * v, rel: 0.3 }),
+    m: (K, t, v) => K.tone(t, 150, { f2: 85, peak: 0.65 * v, rel: 0.35 }),
+    b: (K, t, v) => { K.tone(t, 800, { peak: 0.18 * v, rel: 0.18, type: 'square', filt: ['bandpass', 800, 3] }); K.tone(t, 540, { peak: 0.18 * v, rel: 0.18, type: 'square', filt: ['bandpass', 540, 3] }); },
+    x: (K, t, v) => K.noise(t, { type: 'bandpass', f: 6000, Q: 1.5, peak: 0.3 * v, a: 0.02, rel: 0.06 }),
+    q: (K, t, v) => K.tone(t, 2500, { peak: 0.35 * v, rel: 0.05, filt: ['bandpass', 2500, 8] }),
+    D: (K, t, v) => { K.tone(t, 95, { f2: 55, glide: 0.2, peak: 0.95 * v, a: 0.003, rel: 0.55 }); K.noise(t, { type: 'lowpass', f: 400, peak: 0.4 * v, rel: 0.15 }); },
+    T: (K, t, v) => { K.tone(t, 650, { f2: 520, peak: 0.3 * v, rel: 0.09, filt: ['bandpass', 600, 4], type: 'triangle' }); K.noise(t, { type: 'bandpass', f: 3500, Q: 2, peak: 0.35 * v, rel: 0.05 }); },
+    z: (K, t, v) => K.noise(t, { type: 'highpass', f: 4000, peak: 0.35 * v, rel: 1.1 }),
+    n: (K, t, v) => K.noise(t, { type: 'bandpass', f: 7000, Q: 0.8, peak: 0.25 * v, rel: 0.12 }),
+    g: (K, t, v) => K.tone(t, 330, { f2: 300, peak: 0.55 * v, rel: 0.22, filt: ['lowpass', 900] }),
+    G: (K, t, v) => K.tone(t, 200, { f2: 170, peak: 0.6 * v, rel: 0.3, filt: ['lowpass', 700] })
+  };
+  /* her satır: enstrüman harfi → adımlar. X güçlü, x normal, - hafif, . sus */
+  function rhythm(bpm, div, lines, swing = 0) {
+    return K => {
+      const step = 60 / bpm / div, n = Math.max(...Object.values(lines).map(l => l.length));
+      const loops = Math.max(1, Math.round(4 / (n * step)));
+      for (let L = 0; L < loops; L++) for (const [ins, pat] of Object.entries(lines)) for (let i = 0; i < pat.length; i++) {
+        const ch = pat[i]; if (ch === '.') continue;
+        const v = ch === 'X' ? 1 : ch === 'x' ? 0.7 : 0.4, sw = (i % 2 && swing) ? step * swing : 0;
+        DRUM[ins](K, 0.05 + (L * n + i) * step + sw, v * (0.92 + K.R() * 0.16));
+      }
+      return 0.05 + loops * n * step + 0.4;
+    };
+  }
+
+  /* ===== Doğa ===== */
+  function thunder(K, t, { crack = 0, far = 0, len = 3 }) {
+    if (crack) for (let i = 0; i < 9; i++) K.noise(t + i * 0.012 + K.R() * 0.01, { type: 'highpass', f: 1800, peak: 0.6 * crack, rel: 0.04 + K.R() * 0.05 });
+    if (crack) K.noise(t, { kind: 'pink', type: 'lowpass', f: 2500, f2: 300, peak: 0.8 * crack, a: 0.005, hold: 0.05, rel: 0.6 });
+    const cut = far ? 250 : 600;
+    let x = t + (crack ? 0.08 : 0.1);
+    while (x < t + len) {
+      const d = 0.25 + K.R() * 0.6;
+      K.noise(x, { kind: 'brown', type: 'lowpass', f: cut + K.R() * 300, peak: (far ? 0.6 : 0.9) * (0.5 + K.R() * 0.5) * (1 - (x - t) / (len + 0.5)), a: 0.08 + K.R() * 0.2, hold: d * 0.3, rel: d, rev: 0.6 });
+      x += d * (0.35 + K.R() * 0.4);
+    }
+    return t + len + 0.8;
+  }
+  function rain(K, t, len, { drops = 60, heavy = 0, tin = 0 }) {
+    K.noise(t, { kind: 'pink', type: 'bandpass', f: heavy ? 1500 : 3500, Q: 0.5, peak: heavy ? 0.5 : 0.15, a: 0.4, hold: len - 0.8, rel: 0.4, curve: 'lin' });
+    for (let i = 0; i < drops * len; i++) {
+      const x = t + K.R() * len;
+      if (tin) K.tone(x, 1800 + K.R() * 2600, { peak: 0.06 + K.R() * 0.12, rel: 0.05 + K.R() * 0.08, type: 'triangle' });
+      else K.noise(x, { type: 'bandpass', f: 2000 + K.R() * 5000, Q: 2, peak: 0.1 + K.R() * 0.25, rel: 0.015 + K.R() * 0.02 });
+    }
+    return t + len;
+  }
+  function wind(K, t, len, { f = 500, Q = 1.5, peak = 0.6, howl = 0, gusts = 3 }) {
+    const n = K.noise(t, { kind: 'pink', type: 'bandpass', f, Q, peak, a: 0.6, hold: len - 1.2, rel: 0.6, curve: 'lin' });
+    for (let i = 0; i <= gusts; i++) n.f.frequency.linearRampToValueAtTime(f * (0.6 + K.R() * 1.1), t + i * len / gusts);
+    if (howl) {
+      const w = K.tone(t, f * 1.2, { type: 'sine', peak: 0.05 * howl, a: 0.8, hold: len - 1.6, rel: 0.8, vib: [0.7, 60], curve: 'lin' });
+      for (let i = 0; i <= gusts; i++) w.s.frequency.linearRampToValueAtTime(f * (1 + K.R() * 1.2), t + i * len / gusts);
+    }
+    return t + len;
+  }
+  function bubbles(K, t, len, rate, lo, hi) {
+    for (let i = 0; i < rate * len; i++) { const x = t + K.R() * len, f = lo + K.R() * (hi - lo); K.tone(x, f, { f2: f * (1.6 + K.R()), glide: 0.03, peak: 0.05 + K.R() * 0.08, rel: 0.03 + K.R() * 0.04 }); }
+  }
+  function waves(K, t, len, { crash = 0, n = 2 }) {
+    for (let i = 0; i < n; i++) {
+      const x = t + i * len / n, d = len / n;
+      K.noise(x, { kind: 'pink', type: 'lowpass', f: 300, f2: crash ? 5000 : 1800, peak: crash ? 0.9 : 0.5, a: d * 0.45, hold: 0.1, rel: d * 0.55, curve: 'lin', rev: 0.3 });
+      if (crash) K.noise(x + d * 0.42, { type: 'highpass', f: 2500, peak: 0.4, a: 0.02, rel: 0.9 });
+    }
+    return t + len;
+  }
+
+  /* ===== 8-bit ===== */
+  const sq = (K, t, f, d, o = {}) => K.tone(t, f, Object.assign({ type: 'square', peak: 0.16, a: 0.003, hold: d, rel: 0.03, curve: 'lin' }, o));
+  const arp = (K, t, notes, d, o) => { notes.forEach((f, i) => sq(K, t + i * d, f, d * 0.9, o)); return t + notes.length * d + 0.3; };
+
+  /* Her ses: [kimlik, {tr,en,de,es,ru,ar}, üretici(K) → bitiş saniyesi] */
+  const N = (tr, en, de, es, ru, ar) => ({ tr, en, de, es, ru, ar });
+  const CATS = {
+    rhythm: {
+      name: '🥁 Ritim', items: [
+        ['rock', N('Rock ritmi', 'Rock beat', 'Rock-Beat', 'Ritmo rock', 'Рок-ритм', 'إيقاع روك'), rhythm(110, 4, { k: 'X.......X.x.....', s: '....X.......X...', h: 'x.x.x.x.x.x.x.x.' })],
+        ['disco', N('Disko', 'Disco', 'Disco', 'Disco', 'Диско', 'ديسكو'), rhythm(120, 4, { k: 'X...X...X...X...', s: '....x.......x...', o: '..x...x...x...x.', h: 'x...x...x...x...' })],
+        ['boombap', N('Boom bap (hip-hop)', 'Boom bap (hip-hop)', 'Boom Bap (Hip-Hop)', 'Boom bap (hip-hop)', 'Бум-бэп (хип-хоп)', 'بوم باب (هيب هوب)'), rhythm(90, 4, { k: 'X.....x...X.....', s: '....X.......X...', h: 'x.x.x.x.x.x.x.x.' }, 0.25)],
+        ['trap', N('Trap', 'Trap', 'Trap', 'Trap', 'Трэп', 'تراب'), rhythm(70, 8, { k: 'X...........x.......X...........', c: '................X...............', h: 'x.x.x.x.xxxxx.x.x.x.x.x.x-x-xxxx' })],
+        ['reggaeton', N('Reggaeton', 'Reggaeton', 'Reggaeton', 'Reguetón', 'Реггетон', 'ريغيتون'), rhythm(95, 4, { k: 'X...X...X...X...', s: '...x..x....x..x.', h: '..x...x...x...x.' })],
+        ['bossa', N('Bossa nova', 'Bossa nova', 'Bossa Nova', 'Bossa nova', 'Босса-нова', 'بوسا نوفا'), rhythm(130, 4, { r: 'x..x..x...x..x..', k: 'x..x....x..x....', x: 'x.x.x.x.x.x.x.x.' })],
+        ['samba', N('Samba', 'Samba', 'Samba', 'Samba', 'Самба', 'سامبا'), rhythm(100, 4, { m: 'x...X...x...X...', x: 'xxxxxxxxxxxxxxxx', r: 'x.x..x.x.x..x.x.', b: '..x.....x.x.....' })],
+        ['waltz', N('Vals (3/4)', 'Waltz (3/4)', 'Walzer (3/4)', 'Vals (3/4)', 'Вальс (3/4)', 'فالس (3/4)'), rhythm(150, 1, { k: 'X..X..', s: '.xx.xx', h: '.xx.xx' })],
+        ['roman', N('Roman havası 9/8', 'Romani 9/8', 'Roma-Rhythmus 9/8', 'Ritmo gitano 9/8', 'Цыганский 9/8', 'إيقاع غجري 9/8'), rhythm(260, 1, { g: 'X.x.X.x.x...X.x.X.x.x.', G: 'X...X.......X...X.....', n: '..x...x.x.....x...x.x.' })],
+        ['ciftetelli', N('Çiftetelli', 'Chiftetelli', 'Çiftetelli', 'Chiftetelli', 'Чифтетелли', 'تشيفتيتيلي'), rhythm(105, 4, { G: 'X..x..x.X...x...', g: '...x..x.....x...', T: '.x.x.xx..xx.x.xx' })],
+        ['halay', N('Davul-zurna halayı', 'Halay drum', 'Halay-Trommel', 'Tambor de halay', 'Барабан халай', 'طبل الهالاي'), rhythm(125, 2, { D: 'X..X..X.X..X..X.', T: '.xx.x.x..xx.x.xx' })],
+        ['mehter', N('Mehter yürüyüşü', 'Janissary march', 'Janitscharenmarsch', 'Marcha jenízara', 'Марш янычар', 'مارش المهتر'), rhythm(88, 2, { D: 'X...X...X.X.X...', z: '....X.......X...', m: 'x.x.x.x.x.x.x.x.' })],
+        ['march', N('Trampet marşı', 'Snare march', 'Marschtrommel', 'Marcha de tambor', 'Марш на барабане', 'مارش الطبل'), rhythm(116, 4, { s: 'X.xxX.x.X.xxX.x.X.xxX.x.xxxxX...', k: 'X.......X.......X.......X.......' })],
+        ['swing', N('Caz swing', 'Jazz swing', 'Jazz-Swing', 'Swing de jazz', 'Джаз-свинг', 'سوينغ جاز'), rhythm(140, 2, { n: 'x.xxx.xxx.xxx.xx', k: '-...-...-...-...', h: '..x...x...x...x.' }, 0.33)],
+        ['funk', N('Funk', 'Funk', 'Funk', 'Funk', 'Фанк', 'فانك'), rhythm(100, 4, { k: 'X..x..X...X..x..', s: '....X..-.-..X..-', h: 'xxxxxxxoxxxxxxxx'.replace(/o/g, 'x') })],
+        ['shuffle', N('Blues shuffle', 'Blues shuffle', 'Blues-Shuffle', 'Shuffle de blues', 'Блюз-шаффл', 'شافل بلوز'), rhythm(95, 3, { k: 'X..x..X..x..', s: '...X.....X..', h: 'x.xx.xx.xx.x' })],
+        ['techno', N('Tekno', 'Techno', 'Techno', 'Tecno', 'Техно', 'تكنو'), rhythm(130, 4, { k: 'X...X...X...X...', o: '..x...x...x...x.', c: '....x.......x...', h: 'xxxxxxxxxxxxxxxx'.replace(/x(?=x)/g, '-') })],
+        ['dnb', N("Drum'n'bass", "Drum'n'bass", "Drum'n'Bass", "Drum'n'bass", 'Драм-н-бейс', 'درام أند بيس'), rhythm(172, 4, { k: 'X.........X.....', s: '....X.......X...', h: 'x.x.x.x.x.xxx.x.' })],
+        ['tango', N('Tango', 'Tango', 'Tango', 'Tango', 'Танго', 'تانغو'), rhythm(116, 4, { k: 'X..x..x.X...X...', s: '........X...X.x.', r: 'x...x...x...x...' })],
+        ['flamenco', N('Flamenko alkışı', 'Flamenco claps', 'Flamenco-Klatschen', 'Palmas flamencas', 'Хлопки фламенко', 'تصفيق فلامنكو'), rhythm(200, 1, { c: 'X..X..X.X.X.', q: 'x.xx.xx.x.x.' })],
+        ['darbuka', N('Darbuka solo', 'Darbuka solo', 'Darbuka-Solo', 'Solo de darbuka', 'Соло на дарбуке', 'سولو دربكة'), rhythm(95, 4, { G: 'X.....X.X.......', T: '...X......X.X.X.', g: '.x.x.x.x.x.x.xx.' })],
+        ['afro', N('Afro bongolar', 'Afro bongos', 'Afro-Bongos', 'Bongós afro', 'Афро-бонго', 'بونغو أفريقي'), rhythm(110, 4, { t: 'x..x..x...x.x...', m: '....X.......X..x', b: 'x.x.xx.x.x.xx.x.', x: 'x.xxx.xxx.xxx.xx' })],
+        ['heart', N('Kalp atışı', 'Heartbeat', 'Herzschlag', 'Latido', 'Сердцебиение', 'نبض القلب'), rhythm(72, 4, { k: 'Xx..............' })],
+        ['clock', N('Saat tik-tak', 'Clock tick-tock', 'Uhr Tick-Tack', 'Tic-tac de reloj', 'Тик-так часов', 'تك تك الساعة'), rhythm(60, 1, { r: 'xx' })]
+      ]
+    },
+    nature: {
+      name: '🌩️ Doğa', items: [
+        ['thunder_near', N('Yakın gök gürültüsü', 'Close thunder', 'Naher Donner', 'Trueno cercano', 'Близкий гром', 'رعد قريب'), K => { K.reverb(2.5, 0.4); return thunder(K, 0.05, { crack: 0.8, len: 3.2 }); }],
+        ['thunder_far', N('Uzak gök gürültüsü', 'Distant thunder', 'Ferner Donner', 'Trueno lejano', 'Далёкий гром', 'رعد بعيد'), K => { K.reverb(3, 0.5); return thunder(K, 0.3, { far: 1, len: 3.5 }); }],
+        ['thunder_roll', N('Yuvarlanan gök gürültüsü', 'Rolling thunder', 'Rollender Donner', 'Trueno retumbante', 'Раскатистый гром', 'رعد متدحرج'), K => { K.reverb(3, 0.5); thunder(K, 0.05, { len: 2 }); return thunder(K, 1.6, { far: 1, len: 2.4 }); }],
+        ['lightning', N('Yıldırım çakması', 'Lightning strike', 'Blitzeinschlag', 'Rayo', 'Удар молнии', 'صاعقة'), K => { K.reverb(2, 0.35); return thunder(K, 0.05, { crack: 1.3, len: 1.8 }); }],
+        ['lightning2', N('Çifte yıldırım', 'Double lightning', 'Doppelblitz', 'Rayo doble', 'Двойная молния', 'صاعقة مزدوجة'), K => { K.reverb(2, 0.35); thunder(K, 0.05, { crack: 1.1, len: 1.2 }); return thunder(K, 1.3, { crack: 1, len: 1.8 }); }],
+        ['rain_light', N('Hafif yağmur', 'Light rain', 'Leichter Regen', 'Lluvia ligera', 'Лёгкий дождь', 'مطر خفيف'), K => rain(K, 0.05, 3.5, { drops: 40 })],
+        ['rain_heavy', N('Sağanak yağmur', 'Downpour', 'Platzregen', 'Aguacero', 'Ливень', 'مطر غزير'), K => rain(K, 0.05, 3.5, { drops: 160, heavy: 1 })],
+        ['rain_tin', N('Teneke çatıda yağmur', 'Rain on a tin roof', 'Regen auf Blechdach', 'Lluvia en techo de chapa', 'Дождь по жестяной крыше', 'مطر على سقف صفيح'), K => rain(K, 0.05, 3.5, { drops: 45, tin: 1 })],
+        ['hail', N('Dolu', 'Hail', 'Hagel', 'Granizo', 'Град', 'برَد'), K => { for (let i = 0; i < 260; i++) K.noise(0.05 + K.R() * 3.2, { type: 'bandpass', f: 1500 + K.R() * 3000, Q: 4, peak: 0.2 + K.R() * 0.4, rel: 0.012 }); return 3.4; }],
+        ['waterfall_big', N('Büyük şelale', 'Big waterfall', 'Großer Wasserfall', 'Gran cascada', 'Большой водопад', 'شلال كبير'), K => { K.noise(0.05, { kind: 'pink', type: 'lowpass', f: 2200, peak: 0.9, a: 0.5, hold: 2.6, rel: 0.5, curve: 'lin' }); K.noise(0.05, { kind: 'brown', type: 'lowpass', f: 300, peak: 0.7, a: 0.5, hold: 2.6, rel: 0.5, curve: 'lin' }); return 3.7; }],
+        ['waterfall_small', N('Küçük çağlayan', 'Small cascade', 'Kleiner Wasserfall', 'Pequeña cascada', 'Маленький каскад', 'شلال صغير'), K => { K.noise(0.05, { type: 'bandpass', f: 3000, Q: 0.6, peak: 0.35, a: 0.4, hold: 2.6, rel: 0.4, curve: 'lin' }); bubbles(K, 0.1, 3.2, 40, 500, 1500); return 3.6; }],
+        ['brook', N('Dere şırıltısı', 'Babbling brook', 'Plätschernder Bach', 'Arroyo', 'Журчащий ручей', 'خرير جدول'), K => { K.noise(0.05, { kind: 'pink', type: 'bandpass', f: 1200, Q: 0.8, peak: 0.12, a: 0.4, hold: 2.8, rel: 0.4, curve: 'lin' }); bubbles(K, 0.1, 3.4, 22, 300, 900); return 3.7; }],
+        ['breeze', N('Hafif esinti', 'Gentle breeze', 'Sanfte Brise', 'Brisa suave', 'Лёгкий ветерок', 'نسيم خفيف'), K => wind(K, 0.05, 3.8, { f: 700, Q: 0.6, peak: 0.35, gusts: 2 })],
+        ['wind_howl', N('Uğuldayan rüzgar', 'Howling wind', 'Heulender Wind', 'Viento aullante', 'Воющий ветер', 'رياح عاوية'), K => wind(K, 0.05, 3.8, { f: 450, Q: 6, peak: 0.9, howl: 1, gusts: 4 })],
+        ['wind_gust', N('Sert rüzgar', 'Strong gusts', 'Starke Böen', 'Ráfagas fuertes', 'Порывы ветра', 'هبات رياح قوية'), K => { for (let i = 0; i < 3; i++) { const n = K.noise(0.05 + i * 1.2, { kind: 'pink', type: 'bandpass', f: 400, Q: 1.2, peak: 0.9, a: 0.45, rel: 0.75, curve: 'lin' }); n.f.frequency.linearRampToValueAtTime(1400, 0.5 + i * 1.2); n.f.frequency.linearRampToValueAtTime(500, 1.25 + i * 1.2); } return 3.8; }],
+        ['storm', N('Fırtına', 'Storm', 'Sturm', 'Tormenta', 'Буря', 'عاصفة'), K => { K.reverb(2.5, 0.35); wind(K, 0.05, 4, { f: 500, Q: 3, peak: 0.6, howl: 0.6, gusts: 4 }); rain(K, 0.05, 4, { drops: 110, heavy: 1 }); thunder(K, 1.4, { crack: 0.6, len: 2.2 }); return 4.1; }],
+        ['hurricane', N('Kasırga', 'Hurricane', 'Orkan', 'Huracán', 'Ураган', 'إعصار'), K => { wind(K, 0.05, 4, { f: 350, Q: 2, peak: 1, howl: 1.4, gusts: 7 }); wind(K, 0.05, 4, { f: 1500, Q: 1, peak: 0.35, gusts: 6 }); return 4.1; }],
+        ['waves_calm', N('Sakin dalgalar', 'Calm waves', 'Ruhige Wellen', 'Olas tranquilas', 'Спокойные волны', 'أمواج هادئة'), K => { K.reverb(2, 0.3); return waves(K, 0.05, 4, { n: 2 }); }],
+        ['waves_crash', N('Kayaya vuran dalga', 'Waves crashing on rocks', 'Brandung an Felsen', 'Olas contra las rocas', 'Волны о скалы', 'أمواج تتكسر على الصخور'), K => { K.reverb(2, 0.35); return waves(K, 0.05, 4, { crash: 1, n: 2 }); }],
+        ['fire', N('Çıtırdayan ateş', 'Crackling fire', 'Knisterndes Feuer', 'Fuego crepitante', 'Треск костра', 'نار تطقطق'), K => { K.noise(0.05, { kind: 'brown', type: 'lowpass', f: 500, peak: 0.35, a: 0.3, hold: 3, rel: 0.3, curve: 'lin' }); for (let i = 0; i < 70; i++) K.noise(0.1 + K.R() * 3.3, { type: 'highpass', f: 1500 + K.R() * 3000, peak: 0.2 + K.R() * 0.6, rel: 0.004 + K.R() * 0.012 }); return 3.6; }],
+        ['cave', N('Mağarada su damlası', 'Cave drips', 'Tropfen in der Höhle', 'Gotas en una cueva', 'Капли в пещере', 'قطرات في كهف'), K => { K.reverb(3, 0.7); for (let i = 0; i < 9; i++) { const f = 900 + K.R() * 1300; K.tone(0.1 + i * 0.4 + K.R() * 0.15, f, { f2: f * 1.8, glide: 0.04, peak: 0.35, rel: 0.12, rev: 1 }); } return 4.3; }],
+        ['quake', N('Deprem gürlemesi', 'Earthquake rumble', 'Erdbebengrollen', 'Estruendo de terremoto', 'Гул землетрясения', 'هدير زلزال'), K => { K.noise(0.05, { kind: 'brown', type: 'lowpass', f: 120, peak: 1, a: 0.6, hold: 2.2, rel: 1, curve: 'lin' }); for (let i = 0; i < 40; i++) K.noise(0.4 + K.R() * 3, { kind: 'brown', type: 'lowpass', f: 800, peak: 0.25, rel: 0.08 }); return 3.9; }]
+      ]
+    },
+    animals: {
+      name: '🦁 Hayvanlar', items: [
+        ['lion', N('Aslan kükremesi', 'Lion roar', 'Löwengebrüll', 'Rugido de león', 'Рык льва', 'زئير أسد'), K => { K.reverb(1.8, 0.35); K.voice(0.05, [[0, 90], [0.3, 150], [1.2, 135], [2.2, 70]], { form: [[300, 3, 1.4], [750, 4, 1, 500], [1800, 6, 0.4]], rough: [38, 0.9], peak: 0.9, a: 0.18, rel: 0.7, breath: [900, 0.25], vib: [7, 40], rev: 0.5 }); return 2.9; }],
+        ['lion2', N('Aslan homurtusu', 'Lion grunts', 'Löwengrunzen', 'Gruñidos de león', 'Ворчание льва', 'همهمة أسد'), K => { K.reverb(1.5, 0.3); for (let i = 0; i < 4; i++) K.voice(0.05 + i * 0.85, [[0, 85], [0.2, 120], [0.55, 70]], { form: [[280, 3, 1.5], [650, 4, 0.9]], rough: [32, 0.9], peak: 0.9, a: 0.06, rel: 0.25, breath: [700, 0.2] }); return 3.8; }],
+        ['bear', N('Ayı böğürmesi', 'Bear roar', 'Bärengebrüll', 'Rugido de oso', 'Рёв медведя', 'زئير دب'), K => { K.voice(0.05, [[0, 70], [0.5, 110], [1.4, 95], [2.4, 55]], { form: [[220, 2.5, 1.6], [520, 3, 1, 380], [1200, 5, 0.3]], rough: [24, 1], peak: 0.95, a: 0.3, rel: 0.6, breath: [500, 0.35], vib: [5, 50] }); return 2.8; }],
+        ['wolf', N('Kurt uluması', 'Wolf howl', 'Wolfsgeheul', 'Aullido de lobo', 'Вой волка', 'عواء ذئب'), K => { K.reverb(3, 0.55); K.voice(0.05, [[0, 380], [0.6, 620], [2.4, 600], [3.3, 420]], { type: 'triangle', form: [[800, 2, 1.4], [1600, 4, 0.3]], peak: 0.7, a: 0.4, rel: 0.7, vib: [5, 18], rev: 0.8 }); return 3.8; }],
+        ['cat', N('Kedi miyavlaması', 'Cat meow', 'Katzenmiauen', 'Maullido de gato', 'Мяуканье кошки', 'مواء قطة'), K => { for (let i = 0; i < 2; i++) K.voice(0.1 + i * 1.3, [[0, 520], [0.25, 720], [0.85, 460]], { form: [[700, 4, 1, 1700], [2400, 6, 0.5, 2800]], peak: 0.6, a: 0.08, rel: 0.3, vib: [6, 25] }); return 2.6; }],
+        ['dog', N('Köpek havlaması', 'Dog bark', 'Hundebellen', 'Ladrido de perro', 'Лай собаки', 'نباح كلب'), K => { for (const x of [0.05, 0.4, 1.4, 1.75, 2.1]) { K.voice(x, [[0, 480], [0.05, 620], [0.16, 340]], { form: [[900, 3, 1.2], [1900, 5, 0.6]], rough: [60, 0.6], peak: 0.9, a: 0.01, rel: 0.08 }); K.noise(x, { type: 'bandpass', f: 1500, Q: 1, peak: 0.3, rel: 0.12 }); } return 2.6; }],
+        ['cow', N('İnek böğürmesi', 'Cow moo', 'Kuhmuhen', 'Mugido de vaca', 'Мычание коровы', 'خوار بقرة'), K => { K.voice(0.05, [[0, 115], [0.3, 135], [1.5, 125], [2.2, 100]], { form: [[300, 3, 1.4, 650], [900, 5, 0.6, 1100]], peak: 0.9, a: 0.2, rel: 0.5, vib: [4, 15], breath: [600, 0.06] }); return 2.6; }],
+        ['sheep', N('Koyun melemesi', 'Sheep bleat', 'Schafblöken', 'Balido de oveja', 'Блеяние овцы', 'ثغاء خروف'), K => { for (let i = 0; i < 2; i++) K.voice(0.05 + i * 1.4, [[0, 330], [0.2, 360], [1.0, 300]], { form: [[900, 4, 1], [2300, 6, 0.5]], rough: [11, 0.95], peak: 0.7, a: 0.05, rel: 0.25 }); return 2.6; }],
+        ['horse_gallop', N('Dörtnala at', 'Galloping horse', 'Galoppierendes Pferd', 'Caballo al galope', 'Скачущая лошадь', 'حصان يعدو'), K => { const hoof = (t, v) => { K.noise(t, { type: 'bandpass', f: 1100 + K.R() * 500, Q: 3, peak: 0.55 * v, rel: 0.05 }); K.tone(t, 140, { f2: 70, peak: 0.6 * v, rel: 0.09 }); }; for (let b = 0; b < 8; b++) { const t = 0.05 + b * 0.42; hoof(t, 0.8); hoof(t + 0.09, 0.7); hoof(t + 0.18, 1); } return 3.6; }],
+        ['horse_trot', N('Tırısta at', 'Trotting horse', 'Trabendes Pferd', 'Caballo al trote', 'Лошадь рысью', 'حصان يخبّ'), K => { for (let i = 0; i < 14; i++) { const t = 0.05 + i * 0.26; K.noise(t, { type: 'bandpass', f: 2200, Q: 5, peak: 0.5, rel: 0.05 }); K.tone(t, 900 - (i % 2) * 150, { peak: 0.25, rel: 0.05, filt: ['bandpass', 900, 8] }); } return 3.8; }],
+        ['horse_neigh', N('At kişnemesi', 'Horse neigh', 'Pferdewiehern', 'Relincho', 'Ржание лошади', 'صهيل حصان'), K => { K.reverb(1.5, 0.3); K.voice(0.05, [[0, 900], [0.25, 1150], [0.7, 800], [1.4, 520], [1.8, 350]], { form: [[1100, 3, 1.2, 700], [2400, 5, 0.6]], rough: [24, 0.7], vib: [16, 120], peak: 0.7, a: 0.05, rel: 0.3, breath: [2000, 0.12] }); return 2.3; }],
+        ['elephant', N('Fil borusu', 'Elephant trumpet', 'Elefantentrompeten', 'Barrito de elefante', 'Трубный рёв слона', 'صياح فيل'), K => { K.reverb(1.5, 0.3); K.voice(0.05, [[0, 400], [0.15, 700], [1.1, 650], [1.5, 480]], { form: [[1200, 3, 1.2], [2600, 5, 0.7]], rough: [45, 0.5], vib: [9, 70], peak: 0.7, a: 0.08, rel: 0.3, breath: [1500, 0.25] }); return 2; }],
+        ['sparrow', N('Serçe cıvıltısı', 'Sparrow chirps', 'Spatzengezwitscher', 'Gorrión piando', 'Чириканье воробья', 'زقزقة عصفور'), K => { let x = 0.05; while (x < 3.2) { const f = 3000 + K.R() * 1500; K.tone(x, f, { f2: f * (0.7 + K.R() * 0.6), glide: 0.06, peak: 0.25, rel: 0.07 }); x += 0.1 + K.R() * (K.R() < 0.2 ? 0.6 : 0.12); } return 3.4; }],
+        ['canary', N('Kanarya ötüşü', 'Canary song', 'Kanariengesang', 'Canto de canario', 'Пение канарейки', 'تغريد كناري'), K => { let x = 0.05; for (let p = 0; p < 4; p++) { const f = 2500 + K.R() * 2000, n = 6 + Math.floor(K.R() * 8), d = 0.035 + K.R() * 0.03; for (let i = 0; i < n; i++) K.tone(x + i * d, f, { f2: f * 1.25, glide: d * 0.8, peak: 0.2, rel: d * 0.8 }); x += n * d + 0.15; } return x + 0.2; }],
+        ['cuckoo', N('Guguk kuşu', 'Cuckoo', 'Kuckuck', 'Cuco', 'Кукушка', 'طائر الوقواق'), K => { K.reverb(2, 0.4); for (let i = 0; i < 3; i++) { K.tone(0.05 + i * 1.1, 780, { a: 0.03, hold: 0.12, rel: 0.12, peak: 0.45, rev: 0.6 }); K.tone(0.33 + i * 1.1, 630, { a: 0.03, hold: 0.22, rel: 0.18, peak: 0.45, rev: 0.6 }); } return 3.5; }],
+        ['owl', N('Baykuş ötüşü', 'Owl hoot', 'Eulenruf', 'Ulular de búho', 'Уханье совы', 'نعيق بومة'), K => { K.reverb(2.5, 0.5); for (const [x, d] of [[0.05, 0.35], [0.7, 0.18], [0.95, 0.18], [1.25, 0.6]]) { K.tone(x, 360, { f2: 330, a: 0.05, hold: d, rel: 0.15, peak: 0.55, vib: [12, 15], rev: 0.6 }); K.noise(x, { type: 'bandpass', f: 400, Q: 3, peak: 0.05, a: 0.05, hold: d, rel: 0.1 }); } return 2.5; }],
+        ['crow', N('Karga gaklaması', 'Crow caw', 'Krähenruf', 'Graznido de cuervo', 'Карканье вороны', 'نعيق غراب'), K => { for (const x of [0.05, 0.6, 1.15]) K.voice(x, [[0, 620], [0.08, 680], [0.35, 520]], { form: [[1300, 3, 1.2], [2600, 4, 0.7]], rough: [70, 0.8], peak: 0.7, a: 0.02, rel: 0.1, breath: [1800, 0.2] }); return 1.8; }],
+        ['seagull', N('Martı çığlığı', 'Seagull cries', 'Möwenschreie', 'Gaviotas', 'Крики чаек', 'صياح نوارس'), K => { K.reverb(2, 0.35); for (let i = 0; i < 5; i++) K.voice(0.05 + i * (i < 2 ? 0.45 : 0.28), [[0, 1500], [0.06, 1700], [0.3, 1100]], { form: [[1800, 3, 1.2], [3200, 5, 0.5]], peak: 0.55, a: 0.02, rel: 0.1, rev: 0.4 }); return 2.2; }],
+        ['woodpecker', N('Ağaçkakan', 'Woodpecker', 'Specht', 'Pájaro carpintero', 'Дятел', 'نقار الخشب'), K => { K.reverb(1.5, 0.35); for (const s of [0.05, 1.5]) for (let i = 0; i < 16; i++) K.tone(s + i * 0.045, 1100, { peak: 0.5 * (1 - i / 22), rel: 0.03, type: 'triangle', filt: ['bandpass', 1100, 5], rev: 0.4 }); return 2.6; }],
+        ['rooster', N('Horoz ötüşü', 'Rooster crow', 'Hahnenschrei', 'Canto de gallo', 'Крик петуха', 'صياح ديك'), K => { K.voice(0.05, [[0, 500], [0.15, 750], [0.3, 640], [0.45, 760], [1.2, 820], [1.7, 560]], { form: [[1000, 3, 1.2, 1400], [2500, 5, 0.6]], rough: [55, 0.5], vib: [8, 30], peak: 0.7, a: 0.04, rel: 0.3 }); return 2; }],
+        ['wings_small', N('Kuş kanat çırpması', 'Small bird wings', 'Kleine Flügelschläge', 'Aleteo de pájaro', 'Взмахи крыльев птички', 'رفرفة عصفور'), K => { for (let i = 0; i < 26; i++) K.noise(0.05 + i * 0.07 + (i > 13 ? 1 : 0), { type: 'bandpass', f: 1400, Q: 1.2, peak: 0.45, a: 0.015, rel: 0.04 }); return 3; }],
+        ['wings_big', N('Kartal kanat çırpması', 'Eagle wing flaps', 'Adlerflügelschläge', 'Aleteo de águila', 'Взмахи крыльев орла', 'رفرفة نسر'), K => { for (let i = 0; i < 6; i++) { const n = K.noise(0.05 + i * 0.55, { kind: 'pink', type: 'bandpass', f: 350, Q: 0.9, peak: 0.95, a: 0.12, rel: 0.25 }); n.f.frequency.linearRampToValueAtTime(900, 0.2 + i * 0.55); } return 3.6; }],
+        ['pigeon', N('Güvercin guruldaması', 'Pigeon coo', 'Taubengurren', 'Arrullo de paloma', 'Воркование голубя', 'هديل حمامة'), K => { for (let i = 0; i < 3; i++) K.voice(0.05 + i * 1.1, [[0, 300], [0.15, 360], [0.55, 280], [0.8, 250]], { type: 'triangle', form: [[450, 3, 1.5], [900, 4, 0.4]], rough: [28, 0.5], peak: 0.7, a: 0.08, rel: 0.2 }); return 3.3; }],
+        ['frog', N('Kurbağa vraklaması', 'Frog croak', 'Froschquaken', 'Croar de rana', 'Кваканье лягушки', 'نقيق ضفدع'), K => { for (const s of [0.05, 0.9, 1.6, 2.6]) for (let i = 0; i < 7; i++) K.voice(s + i * 0.035, [[0, 220], [0.03, 180]], { form: [[600, 4, 1.4], [1400, 5, 0.6]], peak: 0.6, a: 0.004, rel: 0.02 }); return 3.1; }],
+        ['cricket', N('Cırcır böceği', 'Cricket chirp', 'Grillenzirpen', 'Grillo', 'Стрекот сверчка', 'صرصار الليل'), K => { for (let c = 0; c < 8; c++) for (let i = 0; i < 4; i++) K.tone(0.05 + c * 0.45 + i * 0.04, 4300, { peak: 0.22, a: 0.004, hold: 0.012, rel: 0.012 }); return 3.8; }],
+        ['bee', N('Arı vızıltısı', 'Buzzing bee', 'Summende Biene', 'Zumbido de abeja', 'Жужжание пчелы', 'طنين نحلة'), K => { const b = K.tone(0.05, 230, { type: 'sawtooth', a: 0.4, hold: 2.6, rel: 0.5, peak: 0.25, vib: [9, 35], filt: ['bandpass', 900, 1.5], curve: 'lin' }); for (let i = 1; i <= 6; i++) b.s.frequency.linearRampToValueAtTime(210 + K.R() * 50, 0.05 + i * 0.55); return 3.6; }],
+        ['mosquito', N('Sivrisinek', 'Mosquito', 'Mücke', 'Mosquito', 'Комар', 'بعوضة'), K => { const b = K.tone(0.05, 620, { type: 'sawtooth', a: 0.6, hold: 1.6, rel: 0.8, peak: 0.12, vib: [5, 25], filt: ['highpass', 900], curve: 'lin' }); b.g.gain.linearRampToValueAtTime(0.18, 1.4); return 3.1; }],
+        ['snake', N('Yılan tıslaması', 'Snake hiss', 'Schlangenzischen', 'Silbido de serpiente', 'Шипение змеи', 'فحيح أفعى'), K => { for (const [x, d] of [[0.05, 1.1], [1.5, 1.6]]) K.noise(x, { type: 'highpass', f: 3500, peak: 0.5, a: 0.15, hold: d, rel: 0.3 }); return 3.6; }],
+        ['duck', N('Ördek vaklaması', 'Duck quack', 'Entenquaken', 'Graznido de pato', 'Кряканье утки', 'بطبطة بطة'), K => { for (const x of [0.05, 0.4, 0.75, 1.6, 1.95]) K.voice(x, [[0, 380], [0.05, 420], [0.2, 330]], { form: [[1100, 7, 1.4], [2400, 8, 0.6]], rough: [80, 0.5], peak: 0.7, a: 0.01, rel: 0.08 }); return 2.4; }],
+        ['dolphin', N('Yunus ıslıkları', 'Dolphin whistles', 'Delfinpfiffe', 'Silbidos de delfín', 'Свист дельфина', 'صفير دلفين'), K => { K.reverb(2, 0.4); let x = 0.05; for (let i = 0; i < 6; i++) { const f = 6000 + K.R() * 4000, d = 0.2 + K.R() * 0.3; K.tone(x, f, { pts: [[d * 0.5, f * (1.2 + K.R() * 0.4)], [d, f * 0.8]], a: 0.02, hold: d * 0.6, rel: d * 0.4, peak: 0.2, rev: 0.5 }); x += d + 0.15; } for (let i = 0; i < 20; i++) K.noise(x + i * 0.03, { type: 'highpass', f: 3000, peak: 0.3, rel: 0.005 }); return x + 0.9; }],
+        ['whale', N('Balina şarkısı', 'Whale song', 'Walgesang', 'Canto de ballena', 'Песня кита', 'غناء الحوت'), K => { K.reverb(3.5, 0.8); K.tone(0.05, 180, { pts: [[0.8, 340], [1.8, 260], [2.6, 140]], type: 'triangle', a: 0.4, hold: 1.8, rel: 0.6, peak: 0.6, vib: [3, 30], filt: ['lowpass', 900], rev: 1 }); K.tone(2.4, 90, { pts: [[1, 70]], a: 0.3, hold: 0.6, rel: 0.4, peak: 0.6, rev: 1 }); return 4.2; }]
+      ]
+    },
+    retro: {
+      name: '👾 8-Bit Oyun', items: [
+        ['coin', N('Altın toplama', 'Coin pickup', 'Münze sammeln', 'Recoger moneda', 'Сбор монеты', 'جمع عملة'), K => { for (let r = 0; r < 3; r++) { sq(K, 0.05 + r * 0.6, 988, 0.07); sq(K, 0.12 + r * 0.6, 1319, 0.3, { rel: 0.2, curve: 'exp' }); } return 2; }],
+        ['jump', N('Zıplama', 'Jump', 'Sprung', 'Salto', 'Прыжок', 'قفزة'), K => { for (let r = 0; r < 3; r++) sq(K, 0.05 + r * 0.6, 260, 0.25, { f2: 780, glide: 0.25, type: 'square' }); return 2; }],
+        ['powerup', N('Güçlenme', 'Power-up', 'Power-up', 'Potenciador', 'Усиление', 'تقوية'), K => { let x = 0.05; for (let r = 0; r < 3; r++) for (const f of [392, 494, 587, 784]) { sq(K, x, f * (1 + r * 0.25), 0.05, { type: 'triangle', peak: 0.3 }); x += 0.055; } return x + 0.4; }],
+        ['oneup', N('Ekstra can', 'Extra life', 'Extraleben', 'Vida extra', 'Доп. жизнь', 'حياة إضافية'), K => arp(K, 0.05, [1319, 1568, 2637, 2093, 2349, 3136], 0.11)],
+        ['laser', N('Lazer silahı', 'Laser blaster', 'Laserkanone', 'Láser', 'Лазер', 'مسدس ليزر'), K => { for (let i = 0; i < 5; i++) sq(K, 0.05 + i * 0.35, 1800, 0.18, { f2: 200, glide: 0.18, type: 'sawtooth', peak: 0.2 }); return 2; }],
+        ['explosion', N('8-bit patlama', '8-bit explosion', '8-Bit-Explosion', 'Explosión 8 bits', '8-битный взрыв', 'انفجار 8 بت'), K => { K.noise(0.05, { type: 'lowpass', f: 3000, f2: 120, peak: 0.9, a: 0.005, hold: 0.1, rel: 1.4 }); sq(K, 0.05, 120, 0.4, { f2: 40, glide: 0.4, peak: 0.25 }); return 1.8; }],
+        ['hurt', N('Hasar alma', 'Taking damage', 'Schaden nehmen', 'Recibir daño', 'Получение урона', 'تلقي ضرر'), K => { for (let r = 0; r < 3; r++) { sq(K, 0.05 + r * 0.55, 600, 0.06, { f2: 300 }); sq(K, 0.13 + r * 0.55, 400, 0.12, { f2: 150, type: 'sawtooth' }); } return 1.9; }],
+        ['gameover', N('Oyun bitti', 'Game over', 'Game Over', 'Fin del juego', 'Игра окончена', 'انتهت اللعبة'), K => arp(K, 0.05, [784, 740, 698, 659, 0.0001 + 554, 523, 466, 392], 0.22, { type: 'triangle', peak: 0.35 })],
+        ['levelup', N('Seviye atlama', 'Level up', 'Level-up', 'Subir de nivel', 'Новый уровень', 'ترقية المستوى'), K => { const e = arp(K, 0.05, [523, 659, 784, 1047, 784, 1047], 0.09); sq(K, e - 0.3, 1568, 0.6, { rel: 0.3, curve: 'exp' }); return e + 0.7; }],
+        ['menu', N('Menü seçimi', 'Menu select', 'Menüauswahl', 'Selección de menú', 'Выбор в меню', 'اختيار القائمة'), K => { for (let i = 0; i < 6; i++) sq(K, 0.05 + i * 0.3, i % 3 === 2 ? 1320 : 880, 0.04, { peak: 0.2 }); return 2; }],
+        ['teleport', N('Işınlanma', 'Teleport', 'Teleport', 'Teletransporte', 'Телепорт', 'انتقال آني'), K => { sq(K, 0.05, 200, 1.2, { f2: 2400, glide: 1.2, vib: [30, 400], peak: 0.18 }); sq(K, 0.05, 300, 1.2, { f2: 3000, glide: 1.2, type: 'triangle', peak: 0.2 }); return 1.6; }],
+        ['bomb', N('Düşen bomba', 'Falling bomb', 'Fallende Bombe', 'Bomba cayendo', 'Падающая бомба', 'قنبلة تسقط'), K => { K.tone(0.05, 2200, { f2: 300, glide: 1.6, type: 'square', peak: 0.13, hold: 1.6, rel: 0.02, curve: 'lin' }); K.noise(1.7, { type: 'lowpass', f: 2500, f2: 100, peak: 0.9, rel: 1.1 }); return 3; }],
+        ['spring', N('Yay sesi (boing)', 'Spring boing', 'Feder-Boing', 'Muelle (boing)', 'Пружина (бойнг)', 'صوت نابض'), K => { for (let r = 0; r < 2; r++) K.tone(0.05 + r * 0.9, 150, { pts: [[0.1, 500], [0.7, 260]], type: 'square', vib: [16, 300], peak: 0.18, hold: 0.5, rel: 0.2, filt: ['lowpass', 2500] }); return 2; }],
+        ['pipe', N('Boruya girme', 'Down the pipe', 'In die Röhre', 'Bajar por la tubería', 'Вниз по трубе', 'دخول الأنبوب'), K => { for (let r = 0; r < 3; r++) sq(K, 0.05 + r * 0.18, 500, 0.12, { f2: 120, glide: 0.12, type: 'square', peak: 0.2 }); for (let r = 0; r < 3; r++) sq(K, 1 + r * 0.18, 500, 0.12, { f2: 120, glide: 0.12, type: 'square', peak: 0.2 }); return 1.8; }],
+        ['alarm', N('Boss alarmı', 'Boss alarm', 'Boss-Alarm', 'Alarma de jefe', 'Тревога: босс', 'إنذار الزعيم'), K => { for (let i = 0; i < 4; i++) { sq(K, 0.05 + i * 0.7, 880, 0.3, { peak: 0.15 }); sq(K, 0.4 + i * 0.7, 660, 0.3, { peak: 0.15 }); } return 3; }],
+        ['typing', N('Diyalog yazısı', 'Dialogue text blips', 'Dialogtext-Blips', 'Texto de diálogo', 'Текст диалога', 'كتابة الحوار'), K => { let x = 0.05; for (let i = 0; i < 26; i++) { if (i % 7 === 6) { x += 0.25; continue; } sq(K, x, 440 + (i * 37 % 5) * 60, 0.03, { peak: 0.14 }); x += 0.075; } return x + 0.2; }],
+        ['shield', N('Kalkan açma', 'Shield on', 'Schild an', 'Escudo activado', 'Щит включён', 'تفعيل الدرع'), K => { K.tone(0.05, 300, { type: 'triangle', a: 0.05, hold: 1.5, rel: 0.3, peak: 0.25, vib: [8, 120], curve: 'lin' }); sq(K, 0.05, 600, 0.4, { f2: 1200, peak: 0.1 }); return 2.1; }],
+        ['secret', N('Gizli yer bulundu', 'Secret found', 'Geheimnis gefunden', 'Secreto encontrado', 'Секрет найден', 'تم العثور على سر'), K => arp(K, 0.05, [784, 740, 622, 440, 415, 659, 831, 1047], 0.13, { type: 'triangle', peak: 0.3 })],
+        ['racecar', N('Yarış arabası', 'Race car', 'Rennauto', 'Coche de carreras', 'Гоночная машина', 'سيارة سباق'), K => { const c = K.tone(0.05, 80, { type: 'square', a: 0.05, hold: 2.6, rel: 0.2, peak: 0.16, filt: ['lowpass', 1200], curve: 'lin' }); c.s.frequency.linearRampToValueAtTime(220, 1.2); c.s.frequency.linearRampToValueAtTime(120, 1.4); c.s.frequency.linearRampToValueAtTime(260, 2.7); return 3; }],
+        ['ghost', N('Hayalet', 'Ghost', 'Geist', 'Fantasma', 'Призрак', 'شبح'), K => { K.tone(0.05, 500, { type: 'triangle', pts: [[0.8, 900], [1.6, 450], [2.4, 800]], vib: [6, 200], a: 0.3, hold: 1.8, rel: 0.4, peak: 0.3, curve: 'lin' }); return 2.7; }],
+        ['robot', N('Robot bip-bop', 'Robot beeps', 'Roboter-Piepen', 'Pitidos de robot', 'Робот бип-боп', 'روبوت بيب بوب'), K => { let x = 0.05; for (let i = 0; i < 14; i++) { sq(K, x, [220, 330, 880, 660, 440, 1320][Math.floor(K.R() * 6)], 0.08, { type: K.R() < 0.5 ? 'square' : 'sawtooth', peak: 0.16 }); x += 0.12 + (i % 4 === 3 ? 0.2 : 0); } return x + 0.2; }]
+      ]
+    }
+  };
+  /* üreticiler bitiş saniyesi döndürür; arp vb. bazıları dönmeyebilir */
+  const ITEM = {};
+  for (const [ck, C] of Object.entries(CATS)) for (const [id, names, gen] of C.items) ITEM[id] = { id, cat: ck, names, gen };
+
+  function wav(f32, sr) {
+    let peak = 0, sum = 0;
+    for (const v of f32) { const a = Math.abs(v); if (a > peak) peak = a; sum += v * v; }
+    const rms = Math.sqrt(sum / f32.length) || 1e-6, gain = Math.min(0.89 / (peak || 1), 0.16 / rms);
+    const n = f32.length, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
+    const fade = Math.floor(sr * 0.03);
+    for (let i = 0; i < n; i++) { let v = f32[i] * gain; if (i > n - fade) v *= (n - i) / fade; d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true); }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  async function render(id) {
+    const it = ITEM[id]; if (!it) throw new Error('ses yok');
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) throw new Error('Web Audio yok');
+    const MAX = 6, ctx = new OAC(1, SR * MAX, SR), K = kit(ctx, rng(hash(id)), MAX);
+    let end = it.gen(K);
+    end = Math.min(MAX, Math.max(0.5, (typeof end === 'number' ? end : 3) + 0.15));
+    const buf = await new Promise((ok, no) => { ctx.oncomplete = e => ok(e.renderedBuffer); const p = ctx.startRendering(); if (p && p.then) p.then(ok, no); });
+    return URL.createObjectURL(wav(buf.getChannelData(0).subarray(0, Math.floor(end * SR)), SR));
+  }
+  function url(id) {
+    if (!cache.has(id)) cache.set(id, render(id).catch(e => { cache.delete(id); throw e; }));
+    return cache.get(id);
+  }
+  const nameOf = (id, lang) => { const it = ITEM[id]; return it ? it.names[lang] || it.names.tr : id; };
+  const song = (id, lang, catName) => ({ id: 'fx:' + id, fx: id, title: nameOf(id, lang), artist: catName, key: id, preview: '' });
+  return { CATS, ITEM, url, nameOf, song };
+})();
+
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 /* 90'lar listesi şarkı bazlı, diğerleri sanatçı bazlı */
@@ -280,6 +691,7 @@ const GENRES = {
   custom: { name: '🤝 Kendi Listem', artists: [] }
 };
 GENRES.custom.artists = load('cn.custom', []);
+for (const [k, C] of Object.entries(FxSounds.CATS)) GENRES[k] = { name: C.name, fx: true, items: C.items.map(i => i[0]) };
 const LEVELS = { kolay: { name: 'Kolay', pairs: 6 }, orta: { name: 'Orta', pairs: 12 }, zor: { name: 'Zor', pairs: 18 } };
 
 /* Dil: tr / en / de. Anahtar Türkçe metnin kendisi; çeviri yoksa Türkçe kalır */
@@ -287,6 +699,7 @@ const LANGS = { tr: '🇹🇷 Türkçe', en: '🇬🇧 English', de: '🇩🇪 D
 const I18N = {
   tr: {"share.score": "🎶 Çift Nağme {mode} · {g}: {p} puan! 🏆 Sen de dene, bakalım kulakların ne kadar iyi! 😎", "share.duelwinscore": "🎶 Çift Nağme düellosunda {r} seni yendim! 😎 {p} - {q} puan · {mode} · {g}","🎲 Karışık": "🎲 Karışık", "🤝 Kendi Listem": "🤝 Kendi Listem", "✏️ Listeyi düzenle": "✏️ Listeyi düzenle", "🏆 Rekorlar": "🏆 Rekorlar", "Kendi listen 🤝": "Kendi listen 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Her satıra bir sanatçı yaz. En az 2 sanatçı.", "Galibiyet serisi": "Galibiyet serisi", "En uzun seri": "En uzun seri", "{w} galibiyet · {l} yenilgi": "{w} galibiyet · {l} yenilgi", "En hızlı süreler ⏱️": "En hızlı süreler ⏱️", "Kapat": "Kapat", "📤 Paylaş": "📤 Paylaş", "🔥 {n} maçlık galibiyet serisi": "🔥 {n} maçlık galibiyet serisi", "share.solo": "🎶 Çift Nağme'de {g} · {l} bitirdim: {m} deneme, {t} ⏱️ Sen de dene, bakalım kulakların ne kadar iyi! 😎", "share.duelwin": "🎶 Çift Nağme düellosunda {r} seni yendim! 😎 {f} · {m} deneme · {g}", "share.duellose": "🎶 Çift Nağme düellosunda {r} kıl payı önde bitirdi. Rövanş geliyor! 🔥"},
   en: {
+    "Google ile giriş": "Google sign-in", "Google hesabın seçiliyor…": "Choosing your Google account…", "Giriş yapıldı ✅": "Signed in ✅", "Giriş yapılamadı 😕": "Couldn't sign in 😕", "İnterneti kontrol edip tekrar dene.": "Check the internet and try again.", "Hesap silinsin mi? 🗑️": "Delete account? 🗑️", "Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.": "Your game account linked to Google will be permanently deleted. Records on this phone stay.", "Kalıcı olarak sil": "Delete permanently", "Siliniyor…": "Deleting…", "Oyundaki adın": "Your in-game name", "Bağlı hesap: {e}": "Linked account: {e}", "Çıkış yap": "Sign out", "Hesabımı sil 🗑️": "Delete my account 🗑️", "Google ile giriş yap": "Sign in with Google", "Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.": "Your name and email are only used to recognise your account.", "Google girişi bu sürümde henüz yok.": "Google sign-in isn't available in this version yet.", "Profil": "Profile",
 "Adını yaz": "Enter your name",
     "{p} puan": "{p} pts", "Rekorun: {p} puan": "Your record: {p} pts", "Açık": "On", "Kapalı": "Off", "⚙️ Ayarlar": "⚙️ Settings", "Dil": "Language", "🃏 Joker taş": "🃏 Joker tile", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "A \"?\" tile appears on the board. Name its song and a pair lights up 💡", "🆚 Düello adın": "🆚 Your duel name", "🃏 Joker! Çalan şarkı hangisi?": "🃏 Joker! Which song is playing?", "Joker boşa gitti 😅": "Joker wasted 😅", "Bir dahaki sefere!": "Next time!", "İpucu: parlayan iki taş eş! 💡": "Hint: the two glowing tiles are a pair! 💡", "Çabuk aklında tut 👀": "Remember them quick 👀", "Bu hangi şarkı? 🎤": "Which song is this? 🎤", "Altın taş! ✨ +200": "Golden tiles! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Right pair, wrong name 😅 +100", "Çalan şarkı hangisi? 🎵": "Which song is playing? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} points! 🏆 Try it, let's see how good your ears are! 😎", "Rekorlar": "Records", "Henüz rekor yok. İlk rekoru sen kır! 💪": "No records yet. Set the first one! 💪", "{n} soru": "{n} questions", "Rakibin bitirmesi bekleniyor…": "Waiting for your rival to finish…", "puan": "pts", "share.duelwinscore": "🎶 {r}, I beat you in a Çift Nağme duel! 😎 {p} - {q} pts · {mode} · {g}", "Oyun modu": "Game mode", "Şarkılar": "Songs", "soru": "question", "🧩 Eşleştir": "🧩 Match", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Find each twin by ear. Fewer tries, faster finish.", "🎤 Eşleştir + Bil": "🎤 Match + Name", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "After a match, name the song: golden tiles, double points ✨", "🎵 Hangi şarkı?": "🎵 Which song?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 questions, 4 choices. The faster you answer, the more points ⚡", "🎼 Türler": "🎼 Genres", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Same songs, same order. Highest score wins!", "Kaybettin 😅": "You lost 😅", "Puanın daha yüksek, kulakların altın değerinde.": "Your score is higher. Golden ears!", "Rakibin puanı daha yüksek. Rövanş?": "Your rival scored higher. Rematch?", "Tur bitti! 🎉": "Round over! 🎉",
     "🎲 Karışık": "🎲 Mixed", "🤝 Kendi Listem": "🤝 My List", "✏️ Listeyi düzenle": "✏️ Edit list", "🏆 Rekorlar": "🏆 Records", "Kendi listen 🤝": "Your own list 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Write one artist per line. At least 2 artists.", "Galibiyet serisi": "Win streak", "En uzun seri": "Longest streak", "{w} galibiyet · {l} yenilgi": "{w} wins · {l} losses", "En hızlı süreler ⏱️": "Fastest times ⏱️", "Kapat": "Close", "📤 Paylaş": "📤 Share", "🔥 {n} maçlık galibiyet serisi": "🔥 {n}-match win streak", "share.solo": "🎶 I finished Çift Nağme {g} · {l}: {m} tries, {t} ⏱️ Try it, let's see how good your ears are! 😎", "share.duelwin": "🎶 {r}, I beat you in a Çift Nağme duel! 😎 {f} · {m} tries · {g}", "share.duellose": "🎶 {r} won our Çift Nağme duel by a hair. Rematch incoming! 🔥",
@@ -322,6 +735,7 @@ const I18N = {
     'Yeni düello': 'New duel', 'Oyuncu': 'Player', 'Sen': 'You', 'Rakip': 'Rival'
   },
   de: {
+    "Google ile giriş": "Google-Anmeldung", "Google hesabın seçiliyor…": "Google-Konto wird gewählt…", "Giriş yapıldı ✅": "Angemeldet ✅", "Giriş yapılamadı 😕": "Anmeldung fehlgeschlagen 😕", "İnterneti kontrol edip tekrar dene.": "Prüfe das Internet und versuch es nochmal.", "Hesap silinsin mi? 🗑️": "Konto löschen? 🗑️", "Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.": "Dein mit Google verknüpftes Spielkonto wird endgültig gelöscht. Rekorde auf dem Handy bleiben.", "Kalıcı olarak sil": "Endgültig löschen", "Siliniyor…": "Wird gelöscht…", "Oyundaki adın": "Dein Name im Spiel", "Bağlı hesap: {e}": "Verknüpftes Konto: {e}", "Çıkış yap": "Abmelden", "Hesabımı sil 🗑️": "Mein Konto löschen 🗑️", "Google ile giriş yap": "Mit Google anmelden", "Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.": "Name und E-Mail dienen nur dazu, dein Konto zu erkennen.", "Google girişi bu sürümde henüz yok.": "Google-Anmeldung gibt es in dieser Version noch nicht.", "Profil": "Profil",
 "Adını yaz": "Name eingeben",
     "{p} puan": "{p} Pkt.", "Rekorun: {p} puan": "Dein Rekord: {p} Pkt.", "Açık": "An", "Kapalı": "Aus", "⚙️ Ayarlar": "⚙️ Einstellungen", "Dil": "Sprache", "🃏 Joker taş": "🃏 Joker-Stein", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "Ein \"?\"-Stein erscheint. Errätst du das Lied, leuchtet ein Paar auf 💡", "🆚 Düello adın": "🆚 Dein Duell-Name", "🃏 Joker! Çalan şarkı hangisi?": "🃏 Joker! Welches Lied läuft?", "Joker boşa gitti 😅": "Joker verschenkt 😅", "Bir dahaki sefere!": "Nächstes Mal!", "İpucu: parlayan iki taş eş! 💡": "Tipp: Die zwei leuchtenden Steine sind ein Paar! 💡", "Çabuk aklında tut 👀": "Schnell merken 👀", "Bu hangi şarkı? 🎤": "Welches Lied ist das? 🎤", "Altın taş! ✨ +200": "Goldene Steine! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Paar richtig, Name falsch 😅 +100", "Çalan şarkı hangisi? 🎵": "Welches Lied läuft? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} Punkte! 🏆 Probier's, mal sehen, wie gut deine Ohren sind! 😎", "Rekorlar": "Rekorde", "Henüz rekor yok. İlk rekoru sen kır! 💪": "Noch keine Rekorde. Stell den ersten auf! 💪", "{n} soru": "{n} Fragen", "Rakibin bitirmesi bekleniyor…": "Warte, bis dein Gegner fertig ist…", "puan": "Pkt.", "share.duelwinscore": "🎶 {r}, ich habe dich im Çift Nağme-Duell geschlagen! 😎 {p} - {q} Pkt. · {mode} · {g}", "Oyun modu": "Spielmodus", "Şarkılar": "Lieder", "soru": "Frage", "🧩 Eşleştir": "🧩 Paare finden", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Finde die Zwillinge mit dem Ohr. Wenig Versuche, schnell fertig.", "🎤 Eşleştir + Bil": "🎤 Finden + Erraten", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "Nach jedem Paar den Titel erraten: goldene Steine, doppelte Punkte ✨", "🎵 Hangi şarkı?": "🎵 Welches Lied?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 Fragen, 4 Antworten. Je schneller, desto mehr Punkte ⚡", "🎼 Türler": "🎼 Genres", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Gleiche Lieder, gleiche Reihenfolge. Die meisten Punkte gewinnen!", "Kaybettin 😅": "Verloren 😅", "Puanın daha yüksek, kulakların altın değerinde.": "Du hast mehr Punkte. Goldene Ohren!", "Rakibin puanı daha yüksek. Rövanş?": "Dein Gegner hat mehr Punkte. Revanche?", "Tur bitti! 🎉": "Runde vorbei! 🎉",
     "🎲 Karışık": "🎲 Gemischt", "🤝 Kendi Listem": "🤝 Meine Liste", "✏️ Listeyi düzenle": "✏️ Liste bearbeiten", "🏆 Rekorlar": "🏆 Rekorde", "Kendi listen 🤝": "Deine eigene Liste 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Schreib einen Künstler pro Zeile. Mindestens 2 Künstler.", "Galibiyet serisi": "Siegesserie", "En uzun seri": "Längste Serie", "{w} galibiyet · {l} yenilgi": "{w} Siege · {l} Niederlagen", "En hızlı süreler ⏱️": "Schnellste Zeiten ⏱️", "Kapat": "Schließen", "📤 Paylaş": "📤 Teilen", "🔥 {n} maçlık galibiyet serisi": "🔥 {n} Siege in Folge", "share.solo": "🎶 Ich habe Çift Nağme {g} · {l} geschafft: {m} Versuche, {t} ⏱️ Probier's, mal sehen, wie gut deine Ohren sind! 😎", "share.duelwin": "🎶 {r}, ich habe dich im Çift Nağme-Duell geschlagen! 😎 {f} · {m} Versuche · {g}", "share.duellose": "🎶 {r} hat unser Çift Nağme-Duell knapp gewonnen. Revanche kommt! 🔥",
@@ -356,9 +770,9 @@ const I18N = {
     'Rakip senden birkaç saniye önce bitirdi.': 'Dein Gegner war ein paar Sekunden schneller.', 'Sen bitirdin ama sonuç sunucuya ulaşmadı 📡': 'Du bist fertig, aber das Ergebnis kam nicht beim Server an 📡',
     'Yeni düello': 'Neues Duell', 'Oyuncu': 'Spieler', 'Sen': 'Du', 'Rakip': 'Gegner'
   },
-  es: {"Adını yaz": "Escribe tu nombre","{p} puan": "{p} pts", "Rekorun: {p} puan": "Tu récord: {p} pts", "Açık": "Sí", "Kapalı": "No", "⚙️ Ayarlar": "⚙️ Ajustes", "Dil": "Idioma", "🃏 Joker taş": "🃏 Ficha comodín", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "Aparece una ficha \"?\". Si aciertas la canción, se ilumina una pareja 💡", "🆚 Düello adın": "🆚 Tu nombre en duelos", "🃏 Joker! Çalan şarkı hangisi?": "🃏 ¡Comodín! ¿Qué canción suena?", "Joker boşa gitti 😅": "Comodín perdido 😅", "Bir dahaki sefere!": "¡La próxima vez!", "İpucu: parlayan iki taş eş! 💡": "Pista: ¡las dos fichas que brillan son pareja! 💡", "Çabuk aklında tut 👀": "Memorízalas rápido 👀", "Bu hangi şarkı? 🎤": "¿Qué canción es? 🎤", "Altın taş! ✨ +200": "¡Fichas de oro! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Pareja bien, nombre mal 😅 +100", "Çalan şarkı hangisi? 🎵": "¿Qué canción suena? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: ¡{p} puntos! 🏆 ¡Pruébalo, a ver qué tal tus oídos! 😎", "Rekorlar": "Récords", "Henüz rekor yok. İlk rekoru sen kır! 💪": "Aún no hay récords. ¡Pon tú el primero! 💪", "{n} soru": "{n} preguntas", "Rakibin bitirmesi bekleniyor…": "Esperando a que tu rival termine…", "puan": "pts", "share.duelwinscore": "🎶 ¡{r}, te gané en un duelo de Çift Nağme! 😎 {p} - {q} pts · {mode} · {g}", "Oyun modu": "Modo de juego", "Şarkılar": "Canciones", "soru": "pregunta", "🧩 Eşleştir": "🧩 Parejas", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Encuentra cada gemela de oído. Pocos intentos, rápido.", "🎤 Eşleştir + Bil": "🎤 Parejas + Adivina", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "Tras cada pareja, adivina el título: fichas de oro, puntos dobles ✨", "🎵 Hangi şarkı?": "🎵 ¿Qué canción?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 preguntas, 4 opciones. Cuanto más rápido, más puntos ⚡", "🎼 Türler": "🎼 Géneros", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Mismas canciones, mismo orden. ¡Gana la puntuación más alta!", "Kaybettin 😅": "Perdiste 😅", "Puanın daha yüksek, kulakların altın değerinde.": "Tu puntuación es mayor. ¡Oído de oro!", "Rakibin puanı daha yüksek. Rövanş?": "Tu rival sacó más puntos. ¿Revancha?", "Tur bitti! 🎉": "¡Ronda terminada! 🎉","🎲 Karışık": "🎲 Mezcla", "🤝 Kendi Listem": "🤝 Mi lista", "✏️ Listeyi düzenle": "✏️ Editar lista", "🏆 Rekorlar": "🏆 Récords", "Kendi listen 🤝": "Tu propia lista 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Escribe un artista por línea. Al menos 2 artistas.", "Galibiyet serisi": "Racha de victorias", "En uzun seri": "Racha más larga", "{w} galibiyet · {l} yenilgi": "{w} victorias · {l} derrotas", "En hızlı süreler ⏱️": "Tiempos más rápidos ⏱️", "Kapat": "Cerrar", "📤 Paylaş": "📤 Compartir", "🔥 {n} maçlık galibiyet serisi": "🔥 Racha de {n} victorias", "share.solo": "🎶 Terminé Çift Nağme {g} · {l}: {m} intentos, {t} ⏱️ ¡Pruébalo, a ver qué tal tus oídos! 😎", "share.duelwin": "🎶 ¡{r}, te gané en un duelo de Çift Nağme! 😎 {f} · {m} intentos · {g}", "share.duellose": "🎶 {r} ganó nuestro duelo de Çift Nağme por un pelo. ¡Habrá revancha! 🔥","90'lar Türkçe Pop": "Pop turco de los 90", "Anadolu Rock": "Rock anatolio", "Türkçe Rap": "Rap turco", "Arabesk": "Arabesco", "Film & Dizi Müzikleri": "Música de cine y series", "Çocuk Şarkıları": "Canciones infantiles", "Kolay": "Fácil", "Orta": "Medio", "Zor": "Difícil", "Her taşta bir şarkı saklı.": "Cada ficha esconde una canción.", "Müzik türü": "Género musical", "Seviye": "Nivel", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "Toca una ficha y escucha. Luego busca la otra ficha con la misma canción.", "Oyunu başlat": "Empezar", "🆚 Arkadaşla düello": "🆚 Duelo con un amigo", "İnternet gerekir · Şarkı kesitleri: Deezer": "Requiere internet · Fragmentos: Deezer", "bulunan": "encontradas", "deneme": "intentos", "süre": "tiempo", "rekor {n} deneme": "récord {n} intentos", "{t} taş · {s} şarkı": "{t} fichas · {s} canciones", "Şarkılar aranıyor…": "Buscando canciones…", "Plaklar diziliyor": "Colocando los discos", "Vazgeç": "Cancelar", "{n} / {m} şarkı hazır": "{n} / {m} canciones listas", "Şarkılar gelmedi 📡": "No llegaron las canciones 📡", "İnternet bağlantını kontrol edip tekrar dene.": "Revisa tu conexión a internet e inténtalo de nuevo.", "Tekrar dene": "Reintentar", "Ana ekran": "Inicio", "Teknik not": "Nota técnica", "Bir taşa dokun 🎧": "Toca una ficha 🎧", "Kulaklar hazır mı?": "¿Oídos listos?", "Çalıyor… 🎶": "Sonando… 🎶", "Eşi hangi taşta?": "¿Dónde está su gemela?", "Bakalım tutacak mı… 🤔": "A ver… 🤔", "İkisi aynı şarkı mı?": "¿Es la misma canción?", "Şarkı açılamadı 📡": "No se pudo reproducir 📡", "İnterneti kontrol edip taşa tekrar dokun.": "Revisa internet y vuelve a tocar la ficha.", "Olmadı, farklı şarkılar 🙃": "No, canciones distintas 🙃", "Yerlerini aklında tut.": "Recuerda dónde están.", "Hepsini buldun! 🎉": "¡Las encontraste todas! 🎉", "{n} deneme": "{n} intentos", "yeni rekor 🏆": "nuevo récord 🏆", "Bir daha oyna": "Jugar otra vez", "Sessizlik 🤫": "Silencio 🤫", "Devam etmek için bir taşa dokun.": "Toca una ficha para seguir.", "Oyundan çıkılsın mı?": "¿Salir del juego?", "Bu turdaki ilerleme silinir.": "Se perderá el progreso de esta ronda.", "Oyuna dön": "Volver al juego", "Çık": "Salir", "Pes edilsin mi? 🏳️": "¿Rendirse? 🏳️", "Çıkarsan rakibin kazanır.": "Si sales, gana tu rival.", "Pes et": "Rendirse", "Bağlantı kurulamadı 📡": "No se pudo conectar 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "Revisa internet y la dirección del servidor de duelo.", "Sunucu adresi": "Dirección del servidor", "Düello sunucusu ⚙️": "Servidor de duelo ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "Pega la dirección de la base de datos Firebase. Ambos teléfonos necesitan la misma.", "Kaydet": "Guardar", "Adın": "Tu nombre", "🆚 Düello": "🆚 Duelo", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "Mismo tablero, mismas canciones. ¡Gana quien termine primero!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "Si creas la sala: {g} · {l} (cámbialo en la pantalla de inicio)", "Oda kur": "Crear sala", "Koda katıl": "Unirse con código", "Oda hazırlanıyor": "Preparando la sala", "Oda kuruldu 🎪": "Sala creada 🎪", "Bu kodu arkadaşına söyle:": "Dile este código a tu amigo:", "rakip bekleniyor…": "esperando rival…", "4 haneli kod": "Código de 4 cifras", "Odaya katıl 🚪": "Unirse a una sala 🚪", "Arkadaşının verdiği kodu yaz:": "Escribe el código de tu amigo:", "Katıl": "Unirse", "Odaya bağlanılıyor": "Conectando a la sala", "Oda yok 🤷": "No existe la sala 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "No hay sala con el código {c}. Revisa el código.", "Oda dolu 🙅": "Sala llena 🙅", "Bu odada oyun zaten başlamış.": "En esta sala el juego ya empezó.", "Başka kod": "Otro código", "Düello başladı! 🔥": "¡Empieza el duelo! 🔥", "Bir taşa dokun, hızlı ol.": "Toca una ficha, rápido.", "bağlantı yok?": "¿sin conexión?", "rakip": "rival", "Rakip pes etti 🏳️": "El rival se rindió 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "¡Ganaste! Quedaste solo en la pista 😎", "Rakip önce bitirdi 😅": "El rival terminó primero 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "Esta vez sus oídos fueron más rápidos. ¿Revancha?", "Bitti! ⏱️": "¡Terminado! ⏱️", "Sonuç kontrol ediliyor…": "Comprobando el resultado…", "Kazandın! 🏆": "¡Ganaste! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "Terminaste primero. ¡Oído de oro!", "Kıl payı kaçtı 😅": "Por un pelo 😅", "Rakip senden birkaç saniye önce bitirdi.": "Tu rival terminó unos segundos antes.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "Terminaste, pero el resultado no llegó al servidor 📡", "Yeni düello": "Nuevo duelo", "Oyuncu": "Jugador", "Sen": "Tú", "Rakip": "Rival"},
-  ru: {"Adını yaz": "Введи имя","{p} puan": "{p} очк.", "Rekorun: {p} puan": "Твой рекорд: {p} очк.", "Açık": "Вкл", "Kapalı": "Выкл", "⚙️ Ayarlar": "⚙️ Настройки", "Dil": "Язык", "🃏 Joker taş": "🃏 Джокер", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "На поле появится фишка «?». Угадаешь песню — подсветится пара 💡", "🆚 Düello adın": "🆚 Имя для дуэлей", "🃏 Joker! Çalan şarkı hangisi?": "🃏 Джокер! Какая песня играет?", "Joker boşa gitti 😅": "Джокер сгорел 😅", "Bir dahaki sefere!": "В следующий раз!", "İpucu: parlayan iki taş eş! 💡": "Подсказка: две светящиеся фишки — пара! 💡", "Çabuk aklında tut 👀": "Быстро запоминай 👀", "Bu hangi şarkı? 🎤": "Что это за песня? 🎤", "Altın taş! ✨ +200": "Золотые фишки! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Пара верна, название нет 😅 +100", "Çalan şarkı hangisi? 🎵": "Какая песня играет? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} очков! 🏆 Попробуй, проверим твой слух! 😎", "Rekorlar": "Рекорды", "Henüz rekor yok. İlk rekoru sen kır! 💪": "Рекордов пока нет. Поставь первый! 💪", "{n} soru": "{n} вопросов", "Rakibin bitirmesi bekleniyor…": "Ждём, пока соперник закончит…", "puan": "очк.", "share.duelwinscore": "🎶 {r}, я обыграл тебя в дуэли Çift Nağme! 😎 {p} - {q} очк. · {mode} · {g}", "Oyun modu": "Режим игры", "Şarkılar": "Песни", "soru": "вопрос", "🧩 Eşleştir": "🧩 Пары", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Найди близнецов на слух. Меньше попыток, быстрее финиш.", "🎤 Eşleştir + Bil": "🎤 Пары + Угадай", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "После пары угадай название: золотые фишки, двойные очки ✨", "🎵 Hangi şarkı?": "🎵 Какая песня?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 вопросов, 4 варианта. Чем быстрее, тем больше очков ⚡", "🎼 Türler": "🎼 Жанры", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Те же песни, тот же порядок. Побеждает больше очков!", "Kaybettin 😅": "Ты проиграл 😅", "Puanın daha yüksek, kulakların altın değerinde.": "У тебя больше очков. Золотые уши!", "Rakibin puanı daha yüksek. Rövanş?": "У соперника больше очков. Реванш?", "Tur bitti! 🎉": "Раунд окончен! 🎉","🎲 Karışık": "🎲 Микс", "🤝 Kendi Listem": "🤝 Мой список", "✏️ Listeyi düzenle": "✏️ Изменить список", "🏆 Rekorlar": "🏆 Рекорды", "Kendi listen 🤝": "Свой список 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Пиши по одному исполнителю в строке. Минимум 2.", "Galibiyet serisi": "Серия побед", "En uzun seri": "Самая длинная серия", "{w} galibiyet · {l} yenilgi": "{w} побед · {l} поражений", "En hızlı süreler ⏱️": "Лучшее время ⏱️", "Kapat": "Закрыть", "📤 Paylaş": "📤 Поделиться", "🔥 {n} maçlık galibiyet serisi": "🔥 Серия из {n} побед", "share.solo": "🎶 Я прошёл Çift Nağme {g} · {l}: {m} попыток, {t} ⏱️ Попробуй, проверим твой слух! 😎", "share.duelwin": "🎶 {r}, я обыграл тебя в дуэли Çift Nağme! 😎 {f} · {m} попыток · {g}", "share.duellose": "🎶 {r} чуть-чуть обогнал меня в дуэли Çift Nağme. Будет реванш! 🔥","90'lar Türkçe Pop": "Турецкий поп 90-х", "Anadolu Rock": "Анатолийский рок", "Türkçe Rap": "Турецкий рэп", "Arabesk": "Арабеск", "Film & Dizi Müzikleri": "Музыка из кино и сериалов", "Çocuk Şarkıları": "Детские песни", "Kolay": "Легко", "Orta": "Средне", "Zor": "Сложно", "Her taşta bir şarkı saklı.": "В каждой фишке спрятана песня.", "Müzik türü": "Жанр музыки", "Seviye": "Уровень", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "Нажми на фишку и слушай. Потом найди другую фишку с той же песней.", "Oyunu başlat": "Начать игру", "🆚 Arkadaşla düello": "🆚 Дуэль с другом", "İnternet gerekir · Şarkı kesitleri: Deezer": "Нужен интернет · Отрывки: Deezer", "bulunan": "найдено", "deneme": "попытки", "süre": "время", "rekor {n} deneme": "рекорд {n} попыток", "{t} taş · {s} şarkı": "{t} фишек · {s} песен", "Şarkılar aranıyor…": "Ищем песни…", "Plaklar diziliyor": "Раскладываем пластинки", "Vazgeç": "Отмена", "{n} / {m} şarkı hazır": "{n} / {m} песен готово", "Şarkılar gelmedi 📡": "Песни не загрузились 📡", "İnternet bağlantını kontrol edip tekrar dene.": "Проверь подключение к интернету и попробуй снова.", "Tekrar dene": "Ещё раз", "Ana ekran": "Главная", "Teknik not": "Тех. заметка", "Bir taşa dokun 🎧": "Нажми на фишку 🎧", "Kulaklar hazır mı?": "Уши готовы?", "Çalıyor… 🎶": "Играет… 🎶", "Eşi hangi taşta?": "Где её близнец?", "Bakalım tutacak mı… 🤔": "Посмотрим… 🤔", "İkisi aynı şarkı mı?": "Одна и та же песня?", "Şarkı açılamadı 📡": "Песня не включилась 📡", "İnterneti kontrol edip taşa tekrar dokun.": "Проверь интернет и нажми на фишку снова.", "Olmadı, farklı şarkılar 🙃": "Нет, разные песни 🙃", "Yerlerini aklında tut.": "Запомни, где они.", "Hepsini buldun! 🎉": "Ты нашёл все! 🎉", "{n} deneme": "{n} попыток", "yeni rekor 🏆": "новый рекорд 🏆", "Bir daha oyna": "Сыграть ещё", "Sessizlik 🤫": "Тишина 🤫", "Devam etmek için bir taşa dokun.": "Нажми на фишку, чтобы продолжить.", "Oyundan çıkılsın mı?": "Выйти из игры?", "Bu turdaki ilerleme silinir.": "Прогресс этого раунда пропадёт.", "Oyuna dön": "Вернуться", "Çık": "Выйти", "Pes edilsin mi? 🏳️": "Сдаться? 🏳️", "Çıkarsan rakibin kazanır.": "Если выйдешь, победит соперник.", "Pes et": "Сдаться", "Bağlantı kurulamadı 📡": "Не удалось подключиться 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "Проверь интернет и адрес сервера дуэли.", "Sunucu adresi": "Адрес сервера", "Düello sunucusu ⚙️": "Сервер дуэли ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "Вставь адрес базы данных Firebase. На обоих телефонах он должен совпадать.", "Kaydet": "Сохранить", "Adın": "Твоё имя", "🆚 Düello": "🆚 Дуэль", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "Одно поле, одни песни. Кто первый закончит, тот победил!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "Если создашь комнату: {g} · {l} (меняется на главном экране)", "Oda kur": "Создать комнату", "Koda katıl": "Войти по коду", "Oda hazırlanıyor": "Готовим комнату", "Oda kuruldu 🎪": "Комната создана 🎪", "Bu kodu arkadaşına söyle:": "Скажи другу этот код:", "rakip bekleniyor…": "ждём соперника…", "4 haneli kod": "Код из 4 цифр", "Odaya katıl 🚪": "Войти в комнату 🚪", "Arkadaşının verdiği kodu yaz:": "Введи код друга:", "Katıl": "Войти", "Odaya bağlanılıyor": "Подключаемся к комнате", "Oda yok 🤷": "Комнаты нет 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "Комнаты с кодом {c} нет. Проверь код.", "Oda dolu 🙅": "Комната занята 🙅", "Bu odada oyun zaten başlamış.": "В этой комнате игра уже началась.", "Başka kod": "Другой код", "Düello başladı! 🔥": "Дуэль началась! 🔥", "Bir taşa dokun, hızlı ol.": "Нажми на фишку, быстрее.", "bağlantı yok?": "нет связи?", "rakip": "соперник", "Rakip pes etti 🏳️": "Соперник сдался 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "Победа! Ты остался один 😎", "Rakip önce bitirdi 😅": "Соперник закончил первым 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "В этот раз его уши были быстрее. Реванш?", "Bitti! ⏱️": "Готово! ⏱️", "Sonuç kontrol ediliyor…": "Проверяем результат…", "Kazandın! 🏆": "Победа! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "Ты закончил первым. Золотые уши!", "Kıl payı kaçtı 😅": "Чуть-чуть не хватило 😅", "Rakip senden birkaç saniye önce bitirdi.": "Соперник закончил на пару секунд раньше.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "Ты закончил, но результат не дошёл до сервера 📡", "Yeni düello": "Новая дуэль", "Oyuncu": "Игрок", "Sen": "Ты", "Rakip": "Соперник"},
-  ar: {"Adını yaz": "اكتب اسمك","{p} puan": "{p} نقطة", "Rekorun: {p} puan": "رقمك القياسي: {p} نقطة", "Açık": "تشغيل", "Kapalı": "إيقاف", "⚙️ Ayarlar": "⚙️ الإعدادات", "Dil": "اللغة", "🃏 Joker taş": "🃏 حجر الجوكر", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "يظهر حجر \"?\" على اللوحة. إذا عرفت الأغنية يضيء مكان زوج 💡", "🆚 Düello adın": "🆚 اسمك في التحدي", "🃏 Joker! Çalan şarkı hangisi?": "🃏 جوكر! ما الأغنية التي تُشغَّل؟", "Joker boşa gitti 😅": "ضاع الجوكر 😅", "Bir dahaki sefere!": "في المرة القادمة!", "İpucu: parlayan iki taş eş! 💡": "تلميح: الحجران المضيئان زوج! 💡", "Çabuk aklında tut 👀": "احفظهما بسرعة 👀", "Bu hangi şarkı? 🎤": "ما هذه الأغنية؟ 🎤", "Altın taş! ✨ +200": "أحجار ذهبية! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "الزوج صحيح والاسم خطأ 😅 +100", "Çalan şarkı hangisi? 🎵": "ما الأغنية التي تُشغَّل؟ 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} نقطة! 🏆 جرّبها ولنرَ قوة أذنيك! 😎", "Rekorlar": "الأرقام القياسية", "Henüz rekor yok. İlk rekoru sen kır! 💪": "لا توجد أرقام بعد. سجّل أول رقم! 💪", "{n} soru": "{n} أسئلة", "Rakibin bitirmesi bekleniyor…": "بانتظار أن ينهي منافسك…", "puan": "نقطة", "share.duelwinscore": "🎶 {r}، هزمتك في تحدي Çift Nağme! 😎 {p} - {q} نقطة · {mode} · {g}", "Oyun modu": "نمط اللعب", "Şarkılar": "الأغاني", "soru": "سؤال", "🧩 Eşleştir": "🧩 طابِق", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "اعثر على التوأم بأذنك. محاولات أقل وإنهاء أسرع.", "🎤 Eşleştir + Bil": "🎤 طابِق واعرف", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "بعد كل زوج اعرف اسم الأغنية: أحجار ذهبية ونقاط مضاعفة ✨", "🎵 Hangi şarkı?": "🎵 أي أغنية؟", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 أسئلة و4 خيارات. كلما أسرعت زادت النقاط ⚡", "🎼 Türler": "🎼 الأنواع", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "الأغاني نفسها بالترتيب نفسه. أعلى نقاط يفوز!", "Kaybettin 😅": "خسرت 😅", "Puanın daha yüksek, kulakların altın değerinde.": "نقاطك أعلى. أذنان من ذهب!", "Rakibin puanı daha yüksek. Rövanş?": "نقاط منافسك أعلى. مباراة ثأر؟", "Tur bitti! 🎉": "انتهت الجولة! 🎉","🎲 Karışık": "🎲 مختلط", "🤝 Kendi Listem": "🤝 قائمتي", "✏️ Listeyi düzenle": "✏️ تعديل القائمة", "🏆 Rekorlar": "🏆 الأرقام القياسية", "Kendi listen 🤝": "قائمتك الخاصة 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "اكتب فنانًا واحدًا في كل سطر. فنانان على الأقل.", "Galibiyet serisi": "سلسلة الانتصارات", "En uzun seri": "أطول سلسلة", "{w} galibiyet · {l} yenilgi": "{w} فوز · {l} خسارة", "En hızlı süreler ⏱️": "أسرع الأوقات ⏱️", "Kapat": "إغلاق", "📤 Paylaş": "📤 مشاركة", "🔥 {n} maçlık galibiyet serisi": "🔥 سلسلة {n} انتصارات", "share.solo": "🎶 أنهيت Çift Nağme {g} · {l}: {m} محاولات، {t} ⏱️ جرّبها ولنرَ قوة أذنيك! 😎", "share.duelwin": "🎶 {r}، هزمتك في تحدي Çift Nağme! 😎 {f} · {m} محاولات · {g}", "share.duellose": "🎶 {r} فاز بتحدي Çift Nağme بفارق بسيط. الثأر قادم! 🔥","90'lar Türkçe Pop": "بوب تركي من التسعينات", "Anadolu Rock": "روك أناضولي", "Türkçe Rap": "راب تركي", "Arabesk": "أرابيسك", "Film & Dizi Müzikleri": "موسيقى الأفلام والمسلسلات", "Çocuk Şarkıları": "أغاني الأطفال", "Kolay": "سهل", "Orta": "متوسط", "Zor": "صعب", "Her taşta bir şarkı saklı.": "في كل حجر أغنية مخبأة.", "Müzik türü": "نوع الموسيقى", "Seviye": "المستوى", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "المس حجرًا واستمع. ثم ابحث عن الحجر الآخر الذي يشغّل الأغنية نفسها.", "Oyunu başlat": "ابدأ اللعب", "🆚 Arkadaşla düello": "🆚 تحدَّ صديقًا", "İnternet gerekir · Şarkı kesitleri: Deezer": "يتطلب الإنترنت · مقاطع الأغاني: Deezer", "bulunan": "تم العثور", "deneme": "محاولات", "süre": "الوقت", "rekor {n} deneme": "الرقم القياسي {n} محاولات", "{t} taş · {s} şarkı": "{t} حجرًا · {s} أغنية", "Şarkılar aranıyor…": "جارٍ البحث عن الأغاني…", "Plaklar diziliyor": "جارٍ ترتيب الأسطوانات", "Vazgeç": "إلغاء", "{n} / {m} şarkı hazır": "{n} / {m} أغنية جاهزة", "Şarkılar gelmedi 📡": "لم تصل الأغاني 📡", "İnternet bağlantını kontrol edip tekrar dene.": "تحقق من اتصالك بالإنترنت وحاول مجددًا.", "Tekrar dene": "أعد المحاولة", "Ana ekran": "الرئيسية", "Teknik not": "ملاحظة تقنية", "Bir taşa dokun 🎧": "المس حجرًا 🎧", "Kulaklar hazır mı?": "هل أذناك جاهزتان؟", "Çalıyor… 🎶": "يُشغَّل… 🎶", "Eşi hangi taşta?": "أين توأمه؟", "Bakalım tutacak mı… 🤔": "لنرَ… 🤔", "İkisi aynı şarkı mı?": "هل هي الأغنية نفسها؟", "Şarkı açılamadı 📡": "تعذّر تشغيل الأغنية 📡", "İnterneti kontrol edip taşa tekrar dokun.": "تحقق من الإنترنت والمس الحجر مجددًا.", "Olmadı, farklı şarkılar 🙃": "لا، أغنيتان مختلفتان 🙃", "Yerlerini aklında tut.": "تذكّر أماكنها.", "Hepsini buldun! 🎉": "وجدتها كلها! 🎉", "{n} deneme": "{n} محاولات", "yeni rekor 🏆": "رقم قياسي جديد 🏆", "Bir daha oyna": "العب مجددًا", "Sessizlik 🤫": "صمت 🤫", "Devam etmek için bir taşa dokun.": "المس حجرًا للمتابعة.", "Oyundan çıkılsın mı?": "هل تريد الخروج؟", "Bu turdaki ilerleme silinir.": "سيضيع تقدم هذه الجولة.", "Oyuna dön": "العودة إلى اللعبة", "Çık": "خروج", "Pes edilsin mi? 🏳️": "هل تستسلم؟ 🏳️", "Çıkarsan rakibin kazanır.": "إذا خرجت يفوز منافسك.", "Pes et": "استسلم", "Bağlantı kurulamadı 📡": "تعذّر الاتصال 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "تحقق من الإنترنت وعنوان خادم التحدي.", "Sunucu adresi": "عنوان الخادم", "Düello sunucusu ⚙️": "خادم التحدي ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "الصق عنوان قاعدة بيانات Firebase. يجب أن يكون العنوان نفسه على الهاتفين.", "Kaydet": "حفظ", "Adın": "اسمك", "🆚 Düello": "🆚 تحدٍّ", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "اللوحة نفسها والأغاني نفسها. من ينهي أولًا يفوز!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "إذا أنشأت غرفة: {g} · {l} (يمكن تغييره من الشاشة الرئيسية)", "Oda kur": "أنشئ غرفة", "Koda katıl": "انضم برمز", "Oda hazırlanıyor": "جارٍ تجهيز الغرفة", "Oda kuruldu 🎪": "الغرفة جاهزة 🎪", "Bu kodu arkadaşına söyle:": "أخبر صديقك بهذا الرمز:", "rakip bekleniyor…": "بانتظار المنافس…", "4 haneli kod": "رمز من 4 أرقام", "Odaya katıl 🚪": "انضم إلى غرفة 🚪", "Arkadaşının verdiği kodu yaz:": "اكتب رمز صديقك:", "Katıl": "انضم", "Odaya bağlanılıyor": "جارٍ الاتصال بالغرفة", "Oda yok 🤷": "لا توجد غرفة 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "لا توجد غرفة بالرمز {c}. تحقق من الرمز.", "Oda dolu 🙅": "الغرفة ممتلئة 🙅", "Bu odada oyun zaten başlamış.": "بدأت اللعبة في هذه الغرفة بالفعل.", "Başka kod": "رمز آخر", "Düello başladı! 🔥": "بدأ التحدي! 🔥", "Bir taşa dokun, hızlı ol.": "المس حجرًا، بسرعة.", "bağlantı yok?": "غير متصل؟", "rakip": "المنافس", "Rakip pes etti 🏳️": "المنافس استسلم 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "فزت! بقيت وحدك في الساحة 😎", "Rakip önce bitirdi 😅": "المنافس أنهى أولًا 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "كانت أذناه أسرع هذه المرة. مباراة ثأر؟", "Bitti! ⏱️": "انتهى! ⏱️", "Sonuç kontrol ediliyor…": "جارٍ التحقق من النتيجة…", "Kazandın! 🏆": "فزت! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "أنهيت أولًا. أذنان من ذهب!", "Kıl payı kaçtı 😅": "فاتك بفارق بسيط 😅", "Rakip senden birkaç saniye önce bitirdi.": "أنهى منافسك قبلك ببضع ثوانٍ.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "أنهيت، لكن النتيجة لم تصل إلى الخادم 📡", "Yeni düello": "تحدٍّ جديد", "Oyuncu": "لاعب", "Sen": "أنت", "Rakip": "المنافس"}
+  es: {"Google ile giriş": "Acceso con Google", "Google hesabın seçiliyor…": "Eligiendo tu cuenta de Google…", "Giriş yapıldı ✅": "Sesión iniciada ✅", "Giriş yapılamadı 😕": "No se pudo iniciar sesión 😕", "İnterneti kontrol edip tekrar dene.": "Revisa internet e inténtalo de nuevo.", "Hesap silinsin mi? 🗑️": "¿Eliminar la cuenta? 🗑️", "Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.": "Tu cuenta del juego vinculada a Google se eliminará para siempre. Los récords del teléfono se quedan.", "Kalıcı olarak sil": "Eliminar para siempre", "Siliniyor…": "Eliminando…", "Oyundaki adın": "Tu nombre en el juego", "Bağlı hesap: {e}": "Cuenta vinculada: {e}", "Çıkış yap": "Cerrar sesión", "Hesabımı sil 🗑️": "Eliminar mi cuenta 🗑️", "Google ile giriş yap": "Iniciar sesión con Google", "Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.": "Tu nombre y correo solo se usan para reconocer tu cuenta.", "Google girişi bu sürümde henüz yok.": "El acceso con Google aún no está en esta versión.", "Profil": "Perfil","Adını yaz": "Escribe tu nombre","{p} puan": "{p} pts", "Rekorun: {p} puan": "Tu récord: {p} pts", "Açık": "Sí", "Kapalı": "No", "⚙️ Ayarlar": "⚙️ Ajustes", "Dil": "Idioma", "🃏 Joker taş": "🃏 Ficha comodín", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "Aparece una ficha \"?\". Si aciertas la canción, se ilumina una pareja 💡", "🆚 Düello adın": "🆚 Tu nombre en duelos", "🃏 Joker! Çalan şarkı hangisi?": "🃏 ¡Comodín! ¿Qué canción suena?", "Joker boşa gitti 😅": "Comodín perdido 😅", "Bir dahaki sefere!": "¡La próxima vez!", "İpucu: parlayan iki taş eş! 💡": "Pista: ¡las dos fichas que brillan son pareja! 💡", "Çabuk aklında tut 👀": "Memorízalas rápido 👀", "Bu hangi şarkı? 🎤": "¿Qué canción es? 🎤", "Altın taş! ✨ +200": "¡Fichas de oro! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Pareja bien, nombre mal 😅 +100", "Çalan şarkı hangisi? 🎵": "¿Qué canción suena? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: ¡{p} puntos! 🏆 ¡Pruébalo, a ver qué tal tus oídos! 😎", "Rekorlar": "Récords", "Henüz rekor yok. İlk rekoru sen kır! 💪": "Aún no hay récords. ¡Pon tú el primero! 💪", "{n} soru": "{n} preguntas", "Rakibin bitirmesi bekleniyor…": "Esperando a que tu rival termine…", "puan": "pts", "share.duelwinscore": "🎶 ¡{r}, te gané en un duelo de Çift Nağme! 😎 {p} - {q} pts · {mode} · {g}", "Oyun modu": "Modo de juego", "Şarkılar": "Canciones", "soru": "pregunta", "🧩 Eşleştir": "🧩 Parejas", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Encuentra cada gemela de oído. Pocos intentos, rápido.", "🎤 Eşleştir + Bil": "🎤 Parejas + Adivina", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "Tras cada pareja, adivina el título: fichas de oro, puntos dobles ✨", "🎵 Hangi şarkı?": "🎵 ¿Qué canción?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 preguntas, 4 opciones. Cuanto más rápido, más puntos ⚡", "🎼 Türler": "🎼 Géneros", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Mismas canciones, mismo orden. ¡Gana la puntuación más alta!", "Kaybettin 😅": "Perdiste 😅", "Puanın daha yüksek, kulakların altın değerinde.": "Tu puntuación es mayor. ¡Oído de oro!", "Rakibin puanı daha yüksek. Rövanş?": "Tu rival sacó más puntos. ¿Revancha?", "Tur bitti! 🎉": "¡Ronda terminada! 🎉","🎲 Karışık": "🎲 Mezcla", "🤝 Kendi Listem": "🤝 Mi lista", "✏️ Listeyi düzenle": "✏️ Editar lista", "🏆 Rekorlar": "🏆 Récords", "Kendi listen 🤝": "Tu propia lista 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Escribe un artista por línea. Al menos 2 artistas.", "Galibiyet serisi": "Racha de victorias", "En uzun seri": "Racha más larga", "{w} galibiyet · {l} yenilgi": "{w} victorias · {l} derrotas", "En hızlı süreler ⏱️": "Tiempos más rápidos ⏱️", "Kapat": "Cerrar", "📤 Paylaş": "📤 Compartir", "🔥 {n} maçlık galibiyet serisi": "🔥 Racha de {n} victorias", "share.solo": "🎶 Terminé Çift Nağme {g} · {l}: {m} intentos, {t} ⏱️ ¡Pruébalo, a ver qué tal tus oídos! 😎", "share.duelwin": "🎶 ¡{r}, te gané en un duelo de Çift Nağme! 😎 {f} · {m} intentos · {g}", "share.duellose": "🎶 {r} ganó nuestro duelo de Çift Nağme por un pelo. ¡Habrá revancha! 🔥","90'lar Türkçe Pop": "Pop turco de los 90", "Anadolu Rock": "Rock anatolio", "Türkçe Rap": "Rap turco", "Arabesk": "Arabesco", "Film & Dizi Müzikleri": "Música de cine y series", "Çocuk Şarkıları": "Canciones infantiles", "Kolay": "Fácil", "Orta": "Medio", "Zor": "Difícil", "Her taşta bir şarkı saklı.": "Cada ficha esconde una canción.", "Müzik türü": "Género musical", "Seviye": "Nivel", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "Toca una ficha y escucha. Luego busca la otra ficha con la misma canción.", "Oyunu başlat": "Empezar", "🆚 Arkadaşla düello": "🆚 Duelo con un amigo", "İnternet gerekir · Şarkı kesitleri: Deezer": "Requiere internet · Fragmentos: Deezer", "bulunan": "encontradas", "deneme": "intentos", "süre": "tiempo", "rekor {n} deneme": "récord {n} intentos", "{t} taş · {s} şarkı": "{t} fichas · {s} canciones", "Şarkılar aranıyor…": "Buscando canciones…", "Plaklar diziliyor": "Colocando los discos", "Vazgeç": "Cancelar", "{n} / {m} şarkı hazır": "{n} / {m} canciones listas", "Şarkılar gelmedi 📡": "No llegaron las canciones 📡", "İnternet bağlantını kontrol edip tekrar dene.": "Revisa tu conexión a internet e inténtalo de nuevo.", "Tekrar dene": "Reintentar", "Ana ekran": "Inicio", "Teknik not": "Nota técnica", "Bir taşa dokun 🎧": "Toca una ficha 🎧", "Kulaklar hazır mı?": "¿Oídos listos?", "Çalıyor… 🎶": "Sonando… 🎶", "Eşi hangi taşta?": "¿Dónde está su gemela?", "Bakalım tutacak mı… 🤔": "A ver… 🤔", "İkisi aynı şarkı mı?": "¿Es la misma canción?", "Şarkı açılamadı 📡": "No se pudo reproducir 📡", "İnterneti kontrol edip taşa tekrar dokun.": "Revisa internet y vuelve a tocar la ficha.", "Olmadı, farklı şarkılar 🙃": "No, canciones distintas 🙃", "Yerlerini aklında tut.": "Recuerda dónde están.", "Hepsini buldun! 🎉": "¡Las encontraste todas! 🎉", "{n} deneme": "{n} intentos", "yeni rekor 🏆": "nuevo récord 🏆", "Bir daha oyna": "Jugar otra vez", "Sessizlik 🤫": "Silencio 🤫", "Devam etmek için bir taşa dokun.": "Toca una ficha para seguir.", "Oyundan çıkılsın mı?": "¿Salir del juego?", "Bu turdaki ilerleme silinir.": "Se perderá el progreso de esta ronda.", "Oyuna dön": "Volver al juego", "Çık": "Salir", "Pes edilsin mi? 🏳️": "¿Rendirse? 🏳️", "Çıkarsan rakibin kazanır.": "Si sales, gana tu rival.", "Pes et": "Rendirse", "Bağlantı kurulamadı 📡": "No se pudo conectar 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "Revisa internet y la dirección del servidor de duelo.", "Sunucu adresi": "Dirección del servidor", "Düello sunucusu ⚙️": "Servidor de duelo ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "Pega la dirección de la base de datos Firebase. Ambos teléfonos necesitan la misma.", "Kaydet": "Guardar", "Adın": "Tu nombre", "🆚 Düello": "🆚 Duelo", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "Mismo tablero, mismas canciones. ¡Gana quien termine primero!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "Si creas la sala: {g} · {l} (cámbialo en la pantalla de inicio)", "Oda kur": "Crear sala", "Koda katıl": "Unirse con código", "Oda hazırlanıyor": "Preparando la sala", "Oda kuruldu 🎪": "Sala creada 🎪", "Bu kodu arkadaşına söyle:": "Dile este código a tu amigo:", "rakip bekleniyor…": "esperando rival…", "4 haneli kod": "Código de 4 cifras", "Odaya katıl 🚪": "Unirse a una sala 🚪", "Arkadaşının verdiği kodu yaz:": "Escribe el código de tu amigo:", "Katıl": "Unirse", "Odaya bağlanılıyor": "Conectando a la sala", "Oda yok 🤷": "No existe la sala 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "No hay sala con el código {c}. Revisa el código.", "Oda dolu 🙅": "Sala llena 🙅", "Bu odada oyun zaten başlamış.": "En esta sala el juego ya empezó.", "Başka kod": "Otro código", "Düello başladı! 🔥": "¡Empieza el duelo! 🔥", "Bir taşa dokun, hızlı ol.": "Toca una ficha, rápido.", "bağlantı yok?": "¿sin conexión?", "rakip": "rival", "Rakip pes etti 🏳️": "El rival se rindió 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "¡Ganaste! Quedaste solo en la pista 😎", "Rakip önce bitirdi 😅": "El rival terminó primero 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "Esta vez sus oídos fueron más rápidos. ¿Revancha?", "Bitti! ⏱️": "¡Terminado! ⏱️", "Sonuç kontrol ediliyor…": "Comprobando el resultado…", "Kazandın! 🏆": "¡Ganaste! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "Terminaste primero. ¡Oído de oro!", "Kıl payı kaçtı 😅": "Por un pelo 😅", "Rakip senden birkaç saniye önce bitirdi.": "Tu rival terminó unos segundos antes.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "Terminaste, pero el resultado no llegó al servidor 📡", "Yeni düello": "Nuevo duelo", "Oyuncu": "Jugador", "Sen": "Tú", "Rakip": "Rival"},
+  ru: {"Google ile giriş": "Вход через Google", "Google hesabın seçiliyor…": "Выбираем аккаунт Google…", "Giriş yapıldı ✅": "Вход выполнен ✅", "Giriş yapılamadı 😕": "Не удалось войти 😕", "İnterneti kontrol edip tekrar dene.": "Проверь интернет и попробуй снова.", "Hesap silinsin mi? 🗑️": "Удалить аккаунт? 🗑️", "Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.": "Игровой аккаунт, связанный с Google, будет удалён навсегда. Рекорды на телефоне останутся.", "Kalıcı olarak sil": "Удалить навсегда", "Siliniyor…": "Удаляем…", "Oyundaki adın": "Имя в игре", "Bağlı hesap: {e}": "Связанный аккаунт: {e}", "Çıkış yap": "Выйти", "Hesabımı sil 🗑️": "Удалить мой аккаунт 🗑️", "Google ile giriş yap": "Войти через Google", "Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.": "Имя и почта нужны только чтобы узнать твой аккаунт.", "Google girişi bu sürümde henüz yok.": "Вход через Google в этой версии пока недоступен.", "Profil": "Профиль","Adını yaz": "Введи имя","{p} puan": "{p} очк.", "Rekorun: {p} puan": "Твой рекорд: {p} очк.", "Açık": "Вкл", "Kapalı": "Выкл", "⚙️ Ayarlar": "⚙️ Настройки", "Dil": "Язык", "🃏 Joker taş": "🃏 Джокер", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "На поле появится фишка «?». Угадаешь песню — подсветится пара 💡", "🆚 Düello adın": "🆚 Имя для дуэлей", "🃏 Joker! Çalan şarkı hangisi?": "🃏 Джокер! Какая песня играет?", "Joker boşa gitti 😅": "Джокер сгорел 😅", "Bir dahaki sefere!": "В следующий раз!", "İpucu: parlayan iki taş eş! 💡": "Подсказка: две светящиеся фишки — пара! 💡", "Çabuk aklında tut 👀": "Быстро запоминай 👀", "Bu hangi şarkı? 🎤": "Что это за песня? 🎤", "Altın taş! ✨ +200": "Золотые фишки! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "Пара верна, название нет 😅 +100", "Çalan şarkı hangisi? 🎵": "Какая песня играет? 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} очков! 🏆 Попробуй, проверим твой слух! 😎", "Rekorlar": "Рекорды", "Henüz rekor yok. İlk rekoru sen kır! 💪": "Рекордов пока нет. Поставь первый! 💪", "{n} soru": "{n} вопросов", "Rakibin bitirmesi bekleniyor…": "Ждём, пока соперник закончит…", "puan": "очк.", "share.duelwinscore": "🎶 {r}, я обыграл тебя в дуэли Çift Nağme! 😎 {p} - {q} очк. · {mode} · {g}", "Oyun modu": "Режим игры", "Şarkılar": "Песни", "soru": "вопрос", "🧩 Eşleştir": "🧩 Пары", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "Найди близнецов на слух. Меньше попыток, быстрее финиш.", "🎤 Eşleştir + Bil": "🎤 Пары + Угадай", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "После пары угадай название: золотые фишки, двойные очки ✨", "🎵 Hangi şarkı?": "🎵 Какая песня?", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 вопросов, 4 варианта. Чем быстрее, тем больше очков ⚡", "🎼 Türler": "🎼 Жанры", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "Те же песни, тот же порядок. Побеждает больше очков!", "Kaybettin 😅": "Ты проиграл 😅", "Puanın daha yüksek, kulakların altın değerinde.": "У тебя больше очков. Золотые уши!", "Rakibin puanı daha yüksek. Rövanş?": "У соперника больше очков. Реванш?", "Tur bitti! 🎉": "Раунд окончен! 🎉","🎲 Karışık": "🎲 Микс", "🤝 Kendi Listem": "🤝 Мой список", "✏️ Listeyi düzenle": "✏️ Изменить список", "🏆 Rekorlar": "🏆 Рекорды", "Kendi listen 🤝": "Свой список 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "Пиши по одному исполнителю в строке. Минимум 2.", "Galibiyet serisi": "Серия побед", "En uzun seri": "Самая длинная серия", "{w} galibiyet · {l} yenilgi": "{w} побед · {l} поражений", "En hızlı süreler ⏱️": "Лучшее время ⏱️", "Kapat": "Закрыть", "📤 Paylaş": "📤 Поделиться", "🔥 {n} maçlık galibiyet serisi": "🔥 Серия из {n} побед", "share.solo": "🎶 Я прошёл Çift Nağme {g} · {l}: {m} попыток, {t} ⏱️ Попробуй, проверим твой слух! 😎", "share.duelwin": "🎶 {r}, я обыграл тебя в дуэли Çift Nağme! 😎 {f} · {m} попыток · {g}", "share.duellose": "🎶 {r} чуть-чуть обогнал меня в дуэли Çift Nağme. Будет реванш! 🔥","90'lar Türkçe Pop": "Турецкий поп 90-х", "Anadolu Rock": "Анатолийский рок", "Türkçe Rap": "Турецкий рэп", "Arabesk": "Арабеск", "Film & Dizi Müzikleri": "Музыка из кино и сериалов", "Çocuk Şarkıları": "Детские песни", "Kolay": "Легко", "Orta": "Средне", "Zor": "Сложно", "Her taşta bir şarkı saklı.": "В каждой фишке спрятана песня.", "Müzik türü": "Жанр музыки", "Seviye": "Уровень", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "Нажми на фишку и слушай. Потом найди другую фишку с той же песней.", "Oyunu başlat": "Начать игру", "🆚 Arkadaşla düello": "🆚 Дуэль с другом", "İnternet gerekir · Şarkı kesitleri: Deezer": "Нужен интернет · Отрывки: Deezer", "bulunan": "найдено", "deneme": "попытки", "süre": "время", "rekor {n} deneme": "рекорд {n} попыток", "{t} taş · {s} şarkı": "{t} фишек · {s} песен", "Şarkılar aranıyor…": "Ищем песни…", "Plaklar diziliyor": "Раскладываем пластинки", "Vazgeç": "Отмена", "{n} / {m} şarkı hazır": "{n} / {m} песен готово", "Şarkılar gelmedi 📡": "Песни не загрузились 📡", "İnternet bağlantını kontrol edip tekrar dene.": "Проверь подключение к интернету и попробуй снова.", "Tekrar dene": "Ещё раз", "Ana ekran": "Главная", "Teknik not": "Тех. заметка", "Bir taşa dokun 🎧": "Нажми на фишку 🎧", "Kulaklar hazır mı?": "Уши готовы?", "Çalıyor… 🎶": "Играет… 🎶", "Eşi hangi taşta?": "Где её близнец?", "Bakalım tutacak mı… 🤔": "Посмотрим… 🤔", "İkisi aynı şarkı mı?": "Одна и та же песня?", "Şarkı açılamadı 📡": "Песня не включилась 📡", "İnterneti kontrol edip taşa tekrar dokun.": "Проверь интернет и нажми на фишку снова.", "Olmadı, farklı şarkılar 🙃": "Нет, разные песни 🙃", "Yerlerini aklında tut.": "Запомни, где они.", "Hepsini buldun! 🎉": "Ты нашёл все! 🎉", "{n} deneme": "{n} попыток", "yeni rekor 🏆": "новый рекорд 🏆", "Bir daha oyna": "Сыграть ещё", "Sessizlik 🤫": "Тишина 🤫", "Devam etmek için bir taşa dokun.": "Нажми на фишку, чтобы продолжить.", "Oyundan çıkılsın mı?": "Выйти из игры?", "Bu turdaki ilerleme silinir.": "Прогресс этого раунда пропадёт.", "Oyuna dön": "Вернуться", "Çık": "Выйти", "Pes edilsin mi? 🏳️": "Сдаться? 🏳️", "Çıkarsan rakibin kazanır.": "Если выйдешь, победит соперник.", "Pes et": "Сдаться", "Bağlantı kurulamadı 📡": "Не удалось подключиться 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "Проверь интернет и адрес сервера дуэли.", "Sunucu adresi": "Адрес сервера", "Düello sunucusu ⚙️": "Сервер дуэли ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "Вставь адрес базы данных Firebase. На обоих телефонах он должен совпадать.", "Kaydet": "Сохранить", "Adın": "Твоё имя", "🆚 Düello": "🆚 Дуэль", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "Одно поле, одни песни. Кто первый закончит, тот победил!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "Если создашь комнату: {g} · {l} (меняется на главном экране)", "Oda kur": "Создать комнату", "Koda katıl": "Войти по коду", "Oda hazırlanıyor": "Готовим комнату", "Oda kuruldu 🎪": "Комната создана 🎪", "Bu kodu arkadaşına söyle:": "Скажи другу этот код:", "rakip bekleniyor…": "ждём соперника…", "4 haneli kod": "Код из 4 цифр", "Odaya katıl 🚪": "Войти в комнату 🚪", "Arkadaşının verdiği kodu yaz:": "Введи код друга:", "Katıl": "Войти", "Odaya bağlanılıyor": "Подключаемся к комнате", "Oda yok 🤷": "Комнаты нет 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "Комнаты с кодом {c} нет. Проверь код.", "Oda dolu 🙅": "Комната занята 🙅", "Bu odada oyun zaten başlamış.": "В этой комнате игра уже началась.", "Başka kod": "Другой код", "Düello başladı! 🔥": "Дуэль началась! 🔥", "Bir taşa dokun, hızlı ol.": "Нажми на фишку, быстрее.", "bağlantı yok?": "нет связи?", "rakip": "соперник", "Rakip pes etti 🏳️": "Соперник сдался 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "Победа! Ты остался один 😎", "Rakip önce bitirdi 😅": "Соперник закончил первым 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "В этот раз его уши были быстрее. Реванш?", "Bitti! ⏱️": "Готово! ⏱️", "Sonuç kontrol ediliyor…": "Проверяем результат…", "Kazandın! 🏆": "Победа! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "Ты закончил первым. Золотые уши!", "Kıl payı kaçtı 😅": "Чуть-чуть не хватило 😅", "Rakip senden birkaç saniye önce bitirdi.": "Соперник закончил на пару секунд раньше.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "Ты закончил, но результат не дошёл до сервера 📡", "Yeni düello": "Новая дуэль", "Oyuncu": "Игрок", "Sen": "Ты", "Rakip": "Соперник"},
+  ar: {"Google ile giriş": "الدخول عبر Google", "Google hesabın seçiliyor…": "جارٍ اختيار حساب Google…", "Giriş yapıldı ✅": "تم تسجيل الدخول ✅", "Giriş yapılamadı 😕": "تعذّر تسجيل الدخول 😕", "İnterneti kontrol edip tekrar dene.": "تحقق من الإنترنت وحاول مجددًا.", "Hesap silinsin mi? 🗑️": "حذف الحساب؟ 🗑️", "Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.": "سيُحذف حسابك في اللعبة المرتبط بـ Google نهائيًا. تبقى أرقامك القياسية على الهاتف.", "Kalıcı olarak sil": "احذف نهائيًا", "Siliniyor…": "جارٍ الحذف…", "Oyundaki adın": "اسمك في اللعبة", "Bağlı hesap: {e}": "الحساب المرتبط: {e}", "Çıkış yap": "تسجيل الخروج", "Hesabımı sil 🗑️": "احذف حسابي 🗑️", "Google ile giriş yap": "سجّل الدخول عبر Google", "Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.": "يُستخدم اسمك وبريدك فقط للتعرّف على حسابك.", "Google girişi bu sürümde henüz yok.": "الدخول عبر Google غير متاح في هذا الإصدار بعد.", "Profil": "الملف الشخصي","Adını yaz": "اكتب اسمك","{p} puan": "{p} نقطة", "Rekorun: {p} puan": "رقمك القياسي: {p} نقطة", "Açık": "تشغيل", "Kapalı": "إيقاف", "⚙️ Ayarlar": "⚙️ الإعدادات", "Dil": "اللغة", "🃏 Joker taş": "🃏 حجر الجوكر", "Tahtada bir \"?\" taşı çıkar. Şarkıyı bilirsen bir çiftin yeri parlar 💡": "يظهر حجر \"?\" على اللوحة. إذا عرفت الأغنية يضيء مكان زوج 💡", "🆚 Düello adın": "🆚 اسمك في التحدي", "🃏 Joker! Çalan şarkı hangisi?": "🃏 جوكر! ما الأغنية التي تُشغَّل؟", "Joker boşa gitti 😅": "ضاع الجوكر 😅", "Bir dahaki sefere!": "في المرة القادمة!", "İpucu: parlayan iki taş eş! 💡": "تلميح: الحجران المضيئان زوج! 💡", "Çabuk aklında tut 👀": "احفظهما بسرعة 👀", "Bu hangi şarkı? 🎤": "ما هذه الأغنية؟ 🎤", "Altın taş! ✨ +200": "أحجار ذهبية! ✨ +200", "Eş doğru, ad yanlış 😅 +100": "الزوج صحيح والاسم خطأ 😅 +100", "Çalan şarkı hangisi? 🎵": "ما الأغنية التي تُشغَّل؟ 🎵", "share.score": "🎶 Çift Nağme {mode} · {g}: {p} نقطة! 🏆 جرّبها ولنرَ قوة أذنيك! 😎", "Rekorlar": "الأرقام القياسية", "Henüz rekor yok. İlk rekoru sen kır! 💪": "لا توجد أرقام بعد. سجّل أول رقم! 💪", "{n} soru": "{n} أسئلة", "Rakibin bitirmesi bekleniyor…": "بانتظار أن ينهي منافسك…", "puan": "نقطة", "share.duelwinscore": "🎶 {r}، هزمتك في تحدي Çift Nağme! 😎 {p} - {q} نقطة · {mode} · {g}", "Oyun modu": "نمط اللعب", "Şarkılar": "الأغاني", "soru": "سؤال", "🧩 Eşleştir": "🧩 طابِق", "Eşini kulağınla bul. Az denemede, hızlı bitir.": "اعثر على التوأم بأذنك. محاولات أقل وإنهاء أسرع.", "🎤 Eşleştir + Bil": "🎤 طابِق واعرف", "Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨": "بعد كل زوج اعرف اسم الأغنية: أحجار ذهبية ونقاط مضاعفة ✨", "🎵 Hangi şarkı?": "🎵 أي أغنية؟", "10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡": "10 أسئلة و4 خيارات. كلما أسرعت زادت النقاط ⚡", "🎼 Türler": "🎼 الأنواع", "Aynı şarkılar, aynı sıra. En yüksek puan kazanır!": "الأغاني نفسها بالترتيب نفسه. أعلى نقاط يفوز!", "Kaybettin 😅": "خسرت 😅", "Puanın daha yüksek, kulakların altın değerinde.": "نقاطك أعلى. أذنان من ذهب!", "Rakibin puanı daha yüksek. Rövanş?": "نقاط منافسك أعلى. مباراة ثأر؟", "Tur bitti! 🎉": "انتهت الجولة! 🎉","🎲 Karışık": "🎲 مختلط", "🤝 Kendi Listem": "🤝 قائمتي", "✏️ Listeyi düzenle": "✏️ تعديل القائمة", "🏆 Rekorlar": "🏆 الأرقام القياسية", "Kendi listen 🤝": "قائمتك الخاصة 🤝", "Her satıra bir sanatçı yaz. En az 2 sanatçı.": "اكتب فنانًا واحدًا في كل سطر. فنانان على الأقل.", "Galibiyet serisi": "سلسلة الانتصارات", "En uzun seri": "أطول سلسلة", "{w} galibiyet · {l} yenilgi": "{w} فوز · {l} خسارة", "En hızlı süreler ⏱️": "أسرع الأوقات ⏱️", "Kapat": "إغلاق", "📤 Paylaş": "📤 مشاركة", "🔥 {n} maçlık galibiyet serisi": "🔥 سلسلة {n} انتصارات", "share.solo": "🎶 أنهيت Çift Nağme {g} · {l}: {m} محاولات، {t} ⏱️ جرّبها ولنرَ قوة أذنيك! 😎", "share.duelwin": "🎶 {r}، هزمتك في تحدي Çift Nağme! 😎 {f} · {m} محاولات · {g}", "share.duellose": "🎶 {r} فاز بتحدي Çift Nağme بفارق بسيط. الثأر قادم! 🔥","90'lar Türkçe Pop": "بوب تركي من التسعينات", "Anadolu Rock": "روك أناضولي", "Türkçe Rap": "راب تركي", "Arabesk": "أرابيسك", "Film & Dizi Müzikleri": "موسيقى الأفلام والمسلسلات", "Çocuk Şarkıları": "أغاني الأطفال", "Kolay": "سهل", "Orta": "متوسط", "Zor": "صعب", "Her taşta bir şarkı saklı.": "في كل حجر أغنية مخبأة.", "Müzik türü": "نوع الموسيقى", "Seviye": "المستوى", "Bir taşa dokun, dinle. Sonra aynı şarkıyı çalan diğer taşı bul.": "المس حجرًا واستمع. ثم ابحث عن الحجر الآخر الذي يشغّل الأغنية نفسها.", "Oyunu başlat": "ابدأ اللعب", "🆚 Arkadaşla düello": "🆚 تحدَّ صديقًا", "İnternet gerekir · Şarkı kesitleri: Deezer": "يتطلب الإنترنت · مقاطع الأغاني: Deezer", "bulunan": "تم العثور", "deneme": "محاولات", "süre": "الوقت", "rekor {n} deneme": "الرقم القياسي {n} محاولات", "{t} taş · {s} şarkı": "{t} حجرًا · {s} أغنية", "Şarkılar aranıyor…": "جارٍ البحث عن الأغاني…", "Plaklar diziliyor": "جارٍ ترتيب الأسطوانات", "Vazgeç": "إلغاء", "{n} / {m} şarkı hazır": "{n} / {m} أغنية جاهزة", "Şarkılar gelmedi 📡": "لم تصل الأغاني 📡", "İnternet bağlantını kontrol edip tekrar dene.": "تحقق من اتصالك بالإنترنت وحاول مجددًا.", "Tekrar dene": "أعد المحاولة", "Ana ekran": "الرئيسية", "Teknik not": "ملاحظة تقنية", "Bir taşa dokun 🎧": "المس حجرًا 🎧", "Kulaklar hazır mı?": "هل أذناك جاهزتان؟", "Çalıyor… 🎶": "يُشغَّل… 🎶", "Eşi hangi taşta?": "أين توأمه؟", "Bakalım tutacak mı… 🤔": "لنرَ… 🤔", "İkisi aynı şarkı mı?": "هل هي الأغنية نفسها؟", "Şarkı açılamadı 📡": "تعذّر تشغيل الأغنية 📡", "İnterneti kontrol edip taşa tekrar dokun.": "تحقق من الإنترنت والمس الحجر مجددًا.", "Olmadı, farklı şarkılar 🙃": "لا، أغنيتان مختلفتان 🙃", "Yerlerini aklında tut.": "تذكّر أماكنها.", "Hepsini buldun! 🎉": "وجدتها كلها! 🎉", "{n} deneme": "{n} محاولات", "yeni rekor 🏆": "رقم قياسي جديد 🏆", "Bir daha oyna": "العب مجددًا", "Sessizlik 🤫": "صمت 🤫", "Devam etmek için bir taşa dokun.": "المس حجرًا للمتابعة.", "Oyundan çıkılsın mı?": "هل تريد الخروج؟", "Bu turdaki ilerleme silinir.": "سيضيع تقدم هذه الجولة.", "Oyuna dön": "العودة إلى اللعبة", "Çık": "خروج", "Pes edilsin mi? 🏳️": "هل تستسلم؟ 🏳️", "Çıkarsan rakibin kazanır.": "إذا خرجت يفوز منافسك.", "Pes et": "استسلم", "Bağlantı kurulamadı 📡": "تعذّر الاتصال 📡", "İnterneti ve düello sunucusu adresini kontrol et.": "تحقق من الإنترنت وعنوان خادم التحدي.", "Sunucu adresi": "عنوان الخادم", "Düello sunucusu ⚙️": "خادم التحدي ⚙️", "Firebase veritabanı adresini yapıştır. İki telefonda da aynı adres olmalı.": "الصق عنوان قاعدة بيانات Firebase. يجب أن يكون العنوان نفسه على الهاتفين.", "Kaydet": "حفظ", "Adın": "اسمك", "🆚 Düello": "🆚 تحدٍّ", "Aynı tahta, aynı şarkılar. Önce bitiren kazanır!": "اللوحة نفسها والأغاني نفسها. من ينهي أولًا يفوز!", "Oda kurarsan oyun: {g} · {l} (ana ekrandan değiştirilir)": "إذا أنشأت غرفة: {g} · {l} (يمكن تغييره من الشاشة الرئيسية)", "Oda kur": "أنشئ غرفة", "Koda katıl": "انضم برمز", "Oda hazırlanıyor": "جارٍ تجهيز الغرفة", "Oda kuruldu 🎪": "الغرفة جاهزة 🎪", "Bu kodu arkadaşına söyle:": "أخبر صديقك بهذا الرمز:", "rakip bekleniyor…": "بانتظار المنافس…", "4 haneli kod": "رمز من 4 أرقام", "Odaya katıl 🚪": "انضم إلى غرفة 🚪", "Arkadaşının verdiği kodu yaz:": "اكتب رمز صديقك:", "Katıl": "انضم", "Odaya bağlanılıyor": "جارٍ الاتصال بالغرفة", "Oda yok 🤷": "لا توجد غرفة 🤷", "{c} kodlu bir oda bulunamadı. Kodu kontrol et.": "لا توجد غرفة بالرمز {c}. تحقق من الرمز.", "Oda dolu 🙅": "الغرفة ممتلئة 🙅", "Bu odada oyun zaten başlamış.": "بدأت اللعبة في هذه الغرفة بالفعل.", "Başka kod": "رمز آخر", "Düello başladı! 🔥": "بدأ التحدي! 🔥", "Bir taşa dokun, hızlı ol.": "المس حجرًا، بسرعة.", "bağlantı yok?": "غير متصل؟", "rakip": "المنافس", "Rakip pes etti 🏳️": "المنافس استسلم 🏳️", "Sen kazandın! Sahada tek kaldın 😎": "فزت! بقيت وحدك في الساحة 😎", "Rakip önce bitirdi 😅": "المنافس أنهى أولًا 😅", "Bu sefer kulakları senden hızlıydı. Rövanş?": "كانت أذناه أسرع هذه المرة. مباراة ثأر؟", "Bitti! ⏱️": "انتهى! ⏱️", "Sonuç kontrol ediliyor…": "جارٍ التحقق من النتيجة…", "Kazandın! 🏆": "فزت! 🏆", "Önce sen bitirdin, kulakların altın değerinde.": "أنهيت أولًا. أذنان من ذهب!", "Kıl payı kaçtı 😅": "فاتك بفارق بسيط 😅", "Rakip senden birkaç saniye önce bitirdi.": "أنهى منافسك قبلك ببضع ثوانٍ.", "Sen bitirdin ama sonuç sunucuya ulaşmadı 📡": "أنهيت، لكن النتيجة لم تصل إلى الخادم 📡", "Yeni düello": "تحدٍّ جديد", "Oyuncu": "لاعب", "Sen": "أنت", "Rakip": "المنافس"}
 };
 /* ses ayarları çevirileri */
 Object.assign(I18N.en, { '🎵 Menü müziği': '🎵 Menu music', 'Sadece menülerde çalar, oyun başlayınca susar.': 'Plays only in menus and stops when the game starts.', '🔔 Tıklama ve efekt sesleri': '🔔 Clicks & sound effects' });
@@ -366,9 +780,21 @@ Object.assign(I18N.de, { '🎵 Menü müziği': '🎵 Menümusik', 'Sadece menü
 Object.assign(I18N.es, { '🎵 Menü müziği': '🎵 Música del menú', 'Sadece menülerde çalar, oyun başlayınca susar.': 'Suena solo en los menús y se calla al empezar.', '🔔 Tıklama ve efekt sesleri': '🔔 Clics y efectos' });
 Object.assign(I18N.ru, { '🎵 Menü müziği': '🎵 Музыка меню', 'Sadece menülerde çalar, oyun başlayınca susar.': 'Играет только в меню и стихает, когда начинается игра.', '🔔 Tıklama ve efekt sesleri': '🔔 Клики и эффекты' });
 Object.assign(I18N.ar, { '🎵 Menü müziği': '🎵 موسيقى القائمة', 'Sadece menülerde çalar, oyun başlayınca susar.': 'تعمل في القوائم فقط وتتوقف عند بدء اللعب.', '🔔 Tıklama ve efekt sesleri': '🔔 النقرات والمؤثرات' });
+/* ses kategorisi çevirileri */
+Object.assign(I18N.en, {"🔊 Sesler": "🔊 Sounds", "🥁 Ritim": "🥁 Rhythm", "🌩️ Doğa": "🌩️ Nature", "🦁 Hayvanlar": "🦁 Animals", "👾 8-Bit Oyun": "👾 8-Bit Game", "İnternetsiz çalışır · Sesler telefonda üretilir": "Works offline · Sounds are made on your phone", "Bu hangi ses? 🎤": "Which sound is this? 🎤", "Çalan ses hangisi? 🔊": "Which sound is playing? 🔊", "🃏 Joker! Çalan ses hangisi?": "🃏 Joker! Which sound is playing?", "İkisi aynı ses mi?": "Same sound?", "Olmadı, farklı sesler 🙃": "Nope, different sounds 🙃", "{n} / {m} ses hazır": "{n} / {m} sounds ready", "Sesler hazırlanıyor…": "Making the sounds…", "Ses çalınamadı 🔇": "Sound couldn't play 🔇", "Taşa tekrar dokun.": "Tap the tile again.", "Eş doğru, ses yanlış 😅 +100": "Right pair, wrong sound 😅 +100"});
+Object.assign(I18N.de, {"🔊 Sesler": "🔊 Klänge", "🥁 Ritim": "🥁 Rhythmus", "🌩️ Doğa": "🌩️ Natur", "🦁 Hayvanlar": "🦁 Tiere", "👾 8-Bit Oyun": "👾 8-Bit-Spiel", "İnternetsiz çalışır · Sesler telefonda üretilir": "Läuft offline · Klänge entstehen auf dem Handy", "Bu hangi ses? 🎤": "Welcher Klang ist das? 🎤", "Çalan ses hangisi? 🔊": "Welcher Klang läuft? 🔊", "🃏 Joker! Çalan ses hangisi?": "🃏 Joker! Welcher Klang läuft?", "İkisi aynı ses mi?": "Derselbe Klang?", "Olmadı, farklı sesler 🙃": "Nein, verschiedene Klänge 🙃", "{n} / {m} ses hazır": "{n} / {m} Klänge bereit", "Sesler hazırlanıyor…": "Klänge werden erzeugt…", "Ses çalınamadı 🔇": "Klang ließ sich nicht abspielen 🔇", "Taşa tekrar dokun.": "Tippe die Karte noch einmal an.", "Eş doğru, ses yanlış 😅 +100": "Paar richtig, Klang falsch 😅 +100"});
+Object.assign(I18N.es, {"🔊 Sesler": "🔊 Sonidos", "🥁 Ritim": "🥁 Ritmo", "🌩️ Doğa": "🌩️ Naturaleza", "🦁 Hayvanlar": "🦁 Animales", "👾 8-Bit Oyun": "👾 Juego 8 bits", "İnternetsiz çalışır · Sesler telefonda üretilir": "Funciona sin internet · Los sonidos se crean en el móvil", "Bu hangi ses? 🎤": "¿Qué sonido es? 🎤", "Çalan ses hangisi? 🔊": "¿Qué sonido suena? 🔊", "🃏 Joker! Çalan ses hangisi?": "🃏 ¡Comodín! ¿Qué sonido suena?", "İkisi aynı ses mi?": "¿Es el mismo sonido?", "Olmadı, farklı sesler 🙃": "No, sonidos distintos 🙃", "{n} / {m} ses hazır": "{n} / {m} sonidos listos", "Sesler hazırlanıyor…": "Creando los sonidos…", "Ses çalınamadı 🔇": "No se pudo reproducir 🔇", "Taşa tekrar dokun.": "Toca la ficha otra vez.", "Eş doğru, ses yanlış 😅 +100": "Pareja bien, sonido mal 😅 +100"});
+Object.assign(I18N.ru, {"🔊 Sesler": "🔊 Звуки", "🥁 Ritim": "🥁 Ритм", "🌩️ Doğa": "🌩️ Природа", "🦁 Hayvanlar": "🦁 Животные", "👾 8-Bit Oyun": "👾 8-битная игра", "İnternetsiz çalışır · Sesler telefonda üretilir": "Работает без интернета · Звуки создаются на телефоне", "Bu hangi ses? 🎤": "Что это за звук? 🎤", "Çalan ses hangisi? 🔊": "Какой звук играет? 🔊", "🃏 Joker! Çalan ses hangisi?": "🃏 Джокер! Какой звук играет?", "İkisi aynı ses mi?": "Один и тот же звук?", "Olmadı, farklı sesler 🙃": "Нет, разные звуки 🙃", "{n} / {m} ses hazır": "{n} / {m} звуков готово", "Sesler hazırlanıyor…": "Готовим звуки…", "Ses çalınamadı 🔇": "Звук не воспроизвёлся 🔇", "Taşa tekrar dokun.": "Нажми на фишку ещё раз.", "Eş doğru, ses yanlış 😅 +100": "Пара верна, звук нет 😅 +100"});
+Object.assign(I18N.ar, {"🔊 Sesler": "🔊 أصوات", "🥁 Ritim": "🥁 إيقاع", "🌩️ Doğa": "🌩️ الطبيعة", "🦁 Hayvanlar": "🦁 حيوانات", "👾 8-Bit Oyun": "👾 لعبة 8 بت", "İnternetsiz çalışır · Sesler telefonda üretilir": "تعمل دون إنترنت · تُصنع الأصوات على هاتفك", "Bu hangi ses? 🎤": "ما هذا الصوت؟ 🎤", "Çalan ses hangisi? 🔊": "ما الصوت الذي يُشغَّل؟ 🔊", "🃏 Joker! Çalan ses hangisi?": "🃏 جوكر! ما الصوت الذي يُشغَّل؟", "İkisi aynı ses mi?": "هل هو الصوت نفسه؟", "Olmadı, farklı sesler 🙃": "لا، أصوات مختلفة 🙃", "{n} / {m} ses hazır": "{n} / {m} أصوات جاهزة", "Sesler hazırlanıyor…": "جارٍ تجهيز الأصوات…", "Ses çalınamadı 🔇": "تعذّر تشغيل الصوت 🔇", "Taşa tekrar dokun.": "المس الحجر مرة أخرى.", "Eş doğru, ses yanlış 😅 +100": "الزوج صحيح والصوت خطأ 😅 +100"});
 const navLang = (navigator.language || 'tr').slice(0, 2);
 let lang = load('cn.lang', LANGS[navLang] ? navLang : 'tr');
+for (const [s, m] of Object.entries({"Avatarın": {"en": "Your avatar", "de": "Dein Avatar", "es": "Tu avatar", "ru": "Твой аватар", "ar": "صورتك الرمزية"}, "📷 Fotoğraf yükle": {"en": "📷 Upload photo", "de": "📷 Foto hochladen", "es": "📷 Subir foto", "ru": "📷 Загрузить фото", "ar": "📷 رفع صورة"}, "Fotoğrafın sadece bu telefonda kalır, kimseye gönderilmez.": {"en": "Your photo stays on this phone and is never sent to anyone.", "de": "Dein Foto bleibt auf diesem Handy und wird nie verschickt.", "es": "Tu foto se queda en este teléfono y no se envía a nadie.", "ru": "Фото остаётся только на этом телефоне и никуда не отправляется.", "ar": "تبقى صورتك على هذا الهاتف فقط ولا تُرسل لأحد."}})) for (const [k, v] of Object.entries(m)) if (I18N[k]) I18N[k][s] = v;
+const FX_ALT = { 'Bu hangi şarkı? 🎤': 'Bu hangi ses? 🎤', 'Çalan şarkı hangisi? 🎵': 'Çalan ses hangisi? 🔊', '🃏 Joker! Çalan şarkı hangisi?': '🃏 Joker! Çalan ses hangisi?',
+  'İkisi aynı şarkı mı?': 'İkisi aynı ses mi?', 'Olmadı, farklı şarkılar 🙃': 'Olmadı, farklı sesler 🙃', '{n} / {m} şarkı hazır': '{n} / {m} ses hazır', 'Şarkılar aranıyor…': 'Sesler hazırlanıyor…',
+  'Şarkı açılamadı 📡': 'Ses çalınamadı 🔇', 'İnterneti kontrol edip taşa tekrar dokun.': 'Taşa tekrar dokun.', 'Eş doğru, ad yanlış 😅 +100': 'Eş doğru, ses yanlış 😅 +100' };
+function fxNow() { try { const k = game ? game.genre : genre; return !!(GENRES[k] && GENRES[k].fx); } catch { return false; } }
 function tx(s, v) {
+  if (FX_ALT[s] && fxNow()) s = FX_ALT[s];
   let r = (I18N[lang] || {})[s] || s;
   if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]);
   return r;
@@ -429,12 +855,13 @@ function byArtist(results, artist) {
 /* Son oyunlarda çıkan şarkılar sona atılır: her oyun taze şarkılar */
 const recentKey = g => `cn.recent.${g}`;
 function remember(genreKey, songs) {
-  const G = GENRES[genreKey], pool = G.songs ? G.songs.length : (G.artists || []).length * 12;
+  const G = GENRES[genreKey], pool = G.songs ? G.songs.length : G.items ? G.items.length : (G.artists || []).length * 12;
   const keep = Math.max(12, Math.min(150, Math.floor(pool * 0.7)));
   save(recentKey(genreKey), [...songs.map(s => s.key), ...load(recentKey(genreKey), [])].filter((k, i, a) => a.indexOf(k) === i).slice(0, keep));
 }
 async function collect(genreKey, need, alive, progress) {
   if (GENRES[genreKey].mix) return collectMix(need, alive, progress);
+  if (GENRES[genreKey].fx) return collectFx(genreKey, need, alive, progress);
   const songs = await collectFrom(genreKey, need, alive, progress);
   remember(genreKey, songs);
   return songs;
@@ -476,9 +903,21 @@ async function collectFrom(genreKey, need, alive, progress) {
   return songs;
 }
 
+async function collectFx(genreKey, need, alive, progress) {
+  const G = GENRES[genreKey], recent = new Set(load(recentKey(genreKey), [])), ids = shuffled(G.items);
+  const order = [...ids.filter(i => !recent.has(i)), ...ids.filter(i => recent.has(i))].slice(0, need), songs = [];
+  for (const id of order) {
+    if (!alive()) break;
+    const s = FxSounds.song(id, lang, tx(G.name));
+    try { s.preview = await FxSounds.url(id); songs.push(s); progress(songs.length); } catch {}
+  }
+  remember(genreKey, songs);
+  return songs;
+}
+
 /* Karışık: her turda her türden 1-2 şarkı */
 async function collectMix(need, alive, progress) {
-  const pool = Object.keys(GENRES).filter(k => !GENRES[k].mix && k !== 'custom'), songs = [], keys = new Set();
+  const pool = Object.keys(GENRES).filter(k => !GENRES[k].mix && !GENRES[k].fx && k !== 'custom'), songs = [], keys = new Set();
   for (let round = 0; round < 3 && songs.length < need && alive(); round++) {
     for (const k of shuffled(pool)) {
       if (songs.length >= need || !alive()) break;
@@ -493,7 +932,7 @@ async function collectMix(need, alive, progress) {
 const player = new Audio();
 let game = null, playing = null, playSequence = 0;
 const expired = url => { const m = /exp=(\d+)/.exec(url); return m && m[1] * 1000 < Date.now() + 20000; };
-const refresh = async song => { song.preview = (await api(`track/${song.id}`)).preview || song.preview; };
+const refresh = async song => { if (song.fx) { song.preview = await FxSounds.url(song.fx); return; } song.preview = (await api(`track/${song.id}`)).preview || song.preview; };
 
 function stopAudio() { playSequence++; playing = null; player.pause(); render(); }
 window.stopAudio = stopAudio;
@@ -506,7 +945,7 @@ async function play(tile) {
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        if (attempt || expired(song.preview)) await refresh(song);
+        if (attempt || expired(song.preview) || (song.fx && !song.preview)) await refresh(song);
         if (mine !== playSequence) return null;
         player.src = song.preview;
         await player.play();
@@ -684,7 +1123,7 @@ const MODES = {
   quiz: { name: '🎤 Eşleştir + Bil', desc: 'Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨' },
   finish: { name: '🎵 Hangi şarkı?', desc: '10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡' }
 };
-const SOURCES = { genres: '🎼 Türler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };
+const SOURCES = { genres: '🎼 Türler', sounds: '🔊 Sesler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };
 const QUESTIONS = 10, QTIME = 10000;
 let mode = load('cn.mode', 'match');
 if (!MODES[mode]) mode = 'match';
@@ -693,7 +1132,7 @@ const isReal = k => GENRES[k] && !GENRES[k].mix && k !== 'custom';
 const scored = m => m !== 'match';
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-function setGenre(k) { genre = k; save('cn.genre', k); if (isReal(k)) save('cn.lastgenre', k); renderHome(); }
+function setGenre(k) { genre = k; save('cn.genre', k); if (isReal(k)) save(GENRES[k].fx ? 'cn.lastfx' : 'cn.lastgenre', k); renderHome(); }
 
 /* Ana ekran */
 function renderHome() {
@@ -703,17 +1142,17 @@ function renderHome() {
     b.setAttribute('aria-pressed', key === mode);
     b.onclick = () => { mode = key; save('cn.mode', key); renderHome(); }; return b;
   }));
-  const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : 'genres';
+  const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : GENRES[genre].fx ? 'sounds' : 'genres';
   $('#modedesc').textContent = tx(MODES[mode].desc);
   $('#sources').replaceChildren(...Object.entries(SOURCES).map(([key, name]) => {
     const b = make('button', '', tx(name)); b.setAttribute('aria-pressed', key === src);
     b.onclick = () => {
-      setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key);
+      setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key === 'sounds' ? load('cn.lastfx', 'rhythm') : key);
       if (key === 'custom' && GENRES.custom.artists.length < 2) editList();
     }; return b;
   }));
-  $('#genres').hidden = src !== 'genres';
-  $('#genres').replaceChildren(...Object.keys(GENRES).filter(isReal).map(key => {
+  $('#genres').hidden = src !== 'genres' && src !== 'sounds';
+  $('#genres').replaceChildren(...Object.keys(GENRES).filter(k => isReal(k) && !GENRES[k].fx === (src !== 'sounds')).map(key => {
     const b = make('button', '', tx(GENRES[key].name)); b.setAttribute('aria-pressed', key === genre);
     b.onclick = () => setGenre(key); return b;
   }));
@@ -735,10 +1174,11 @@ function renderHome() {
     b.setAttribute('aria-pressed', key === level);
     b.onclick = () => { level = key; save('cn.level', key); renderHome(); }; return b;
   }));
-  $('#profile').textContent = `👤 ${load('cn.name', '') || tx('Adını yaz')} ✏️`;
+  $('#profile').replaceChildren(avatarEl(myAvatar(), load('cn.user', null) ? 'on' : ''), document.createTextNode(`${load('cn.name', '') || tx('Adını yaz')} ✏️`));
   const frec = load(`cn.fscore.${genre}`, 0);
   $('#howto').textContent = mode === 'finish' && frec ? `🏆 ${tx('Rekorun: {p} puan', { p: frec })}` : '';
   $('#howto').hidden = !$('#howto').textContent;
+  $('.startbar .note').textContent = tx(GENRES[genre].fx ? 'İnternetsiz çalışır · Sesler telefonda üretilir' : 'İnternet gerekir · Şarkı kesitleri: Deezer');
 }
 
 /* Pencereler */
@@ -803,6 +1243,7 @@ async function start() {
 }
 
 function begin(c, songs, order, duel) {
+  songs = songs.map(s => s.fx ? Object.assign(FxSounds.song(s.fx, lang, tx(GENRES[c.genre] ? GENRES[c.genre].name : '')), { preview: duel ? '' : s.preview }) : s);
   order = order || makeOrder(c, songs);
   Snd.scene('game');
   game = { mode: c.mode, genre: c.genre, level: c.level, songs, order, found: 0, moves: 0, score: 0, elapsed: 0,
@@ -1028,7 +1469,7 @@ function songRows(g) {
     const row = make('div', 'song'), listen = make('button', '', '▶'), info = make('div', '', song.title), link = make('a', '', 'Deezer');
     listen.setAttribute('aria-label', song.title);
     listen.onclick = () => { playSequence++; player.src = song.preview; player.play().catch(async () => { try { await refresh(song); player.src = song.preview; await player.play(); } catch {} }); };
-    info.append(make('span', '', song.artist)); link.href = `https://www.deezer.com/track/${song.id}`;
+    info.append(make('span', '', song.artist)); link.href = `https://www.deezer.com/track/${song.id}`; if (song.fx) link.hidden = true;
     row.append(listen, info, link); return row;
   });
 }
@@ -1103,12 +1544,7 @@ $('#duelbtn').onclick = duelMenu;
 $('#editlist').onclick = editList;
 $('#records').onclick = showRecords;
 $('#settings').onclick = showSettings;
-$('#profile').onclick = () => {
-  const name = field(tx('Adın'), load('cn.name', ''));
-  name.maxLength = 14;
-  modal('👤 ' + tx('Adın'), [name], [[tx('Kaydet'), () => { if (name.value.trim()) save('cn.name', name.value.trim().slice(0, 14)); renderHome(); }, true], [tx('Vazgeç'), renderHome]]);
-  setTimeout(() => name.focus(), 50);
-};
+$('#profile').onclick = () => showProfile();
 for (const b of document.querySelectorAll('.backbtn')) b.onclick = backPressed;
 $('#mute').onclick = () => { stopAudio(); say(tx('Sessizlik 🤫'), tx('Devam etmek için bir taşa dokun.')); };
 window.androidBack = () => {
@@ -1176,7 +1612,7 @@ function duelMenu() {
     [[tx('Oda kur'), () => { keep(); duelHost(); }, true], [tx('Koda katıl'), () => { keep(); duelJoinAsk(); }], [tx('Vazgeç'), home]]);
 }
 
-const me = () => ({ name: load('cn.name', tx('Oyuncu')), found: 0, moves: 0, score: 0, hb: 0, done: false, left: false });
+const me = () => ({ name: load('cn.name', tx('Oyuncu')), av: publicAvatar(), found: 0, moves: 0, score: 0, hb: 0, done: false, left: false });
 
 async function duelHost() {
   if (needList()) return;
@@ -1258,7 +1694,7 @@ function duelBegin(code, role, room) {
       duel.rival = r;
       if (r.hb !== duel.rivalHb) { duel.rivalHb = r.hb; duel.rivalSeen = Date.now(); }
       $(rv).textContent = scored(m) ? (r.score || 0) : `${r.found || 0}/${g.songs.length}`;
-      $(rn).textContent = Date.now() - duel.rivalSeen > 20000 ? tx('bağlantı yok?') : (r.done ? '✓ ' : '') + (r.name || tx('rakip')).slice(0, 10);
+      $(rn).textContent = Date.now() - duel.rivalSeen > 20000 ? tx('bağlantı yok?') : (r.done ? '✓ ' : '') + (r.av && !AV_CHARS[r.av] ? r.av + ' ' : '') + (r.name || tx('rakip')).slice(0, 10);
       if (r.left) { g.over = true; return duelResult(g, tx('Rakip pes etti 🏳️'), tx('Sen kazandın! Sahada tek kaldın 😎'), true); }
       if (!scored(m)) {
         if (!g.over && r.done) { g.over = true; duelResult(g, tx('Rakip önce bitirdi 😅'), tx('Bu sefer kulakları senden hızlıydı. Rövanş?'), false); }
@@ -1318,7 +1754,9 @@ function duelResult(g, title, text, won) {
     c.append(make('span', 'note', ' · ' + (sc ? tx('puan') : tx('{n} deneme', { n: x.moves || 0 }))));
     return c;
   };
-  box.append(cell('me', load('cn.name', tx('Sen')), g), cell('', r.name || tx('Rakip'), r));
+  const c1 = cell('me', load('cn.name', tx('Sen')), g), c2 = cell('', r.name || tx('Rakip'), r);
+  c1.prepend(avatarEl(myAvatar())); c2.prepend(avatarEl(avatarOf(r.av || '💿')));
+  box.append(c1, c2);
   const rn = r.name || tx('Rakip'), streak = st.streak > 1 ? ' · ' + tx('🔥 {n} maçlık galibiyet serisi', { n: st.streak }) : '';
   const gname = tx(GENRES[g.genre] ? GENRES[g.genre].name : g.genre);
   const share = !won ? tx('share.duellose', { r: rn })
@@ -1332,6 +1770,76 @@ function duelQuit() {
   const g = game;
   if (g && g.duel) { countDuel(g, false); db('PATCH', `rooms/${g.duel.code}/${g.duel.role}`, { left: true }).catch(() => {}); }
   home();
+}
+
+/* ===== Google ile giriş (2.0): yerel Credential Manager + Firebase Auth REST ===== */
+const GOOGLE_WEB_CLIENT_ID = '1079541477337-63rkloa16cf0rhqkkbhfhkiltikfcts9.apps.googleusercontent.com';
+const FIREBASE_API_KEY = 'AIzaSyBN-cv6x38dtZDNw42Cq9FqEgBhkrg7FOs';
+const loginReady = () => !!(native && native.googleSignIn && GOOGLE_WEB_CLIENT_ID && FIREBASE_API_KEY);
+const authApi = (path, body) => fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${FIREBASE_API_KEY}`,
+  { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async r => { const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status); return j; });
+async function freshToken() {
+  const u = load('cn.user', null);
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(u.refreshToken) });
+  const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
+  save('cn.user', { ...u, refreshToken: j.refresh_token });
+  return j.id_token;
+}
+function googleLogin() {
+  modal(tx('Google ile giriş'), [make('span', 'disc'), make('p', '', tx('Google hesabın seçiliyor…'))], [[tx('Vazgeç'), showProfile]]);
+  window.onGoogleLogin = async json => {
+    window.onGoogleLogin = null;
+    let res; try { res = JSON.parse(json); } catch { res = { ok: false, error: 'json' }; }
+    if (!res.ok) { if (res.error === 'cancel') return showProfile(); return loginError(res.error); }
+    try {
+      const j = await authApi('accounts:signInWithIdp', { postBody: `id_token=${res.idToken}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true });
+      save('cn.user', { uid: j.localId, email: j.email || res.email, gname: j.displayName || res.name || '', photo: j.photoUrl || res.photo || '', refreshToken: j.refreshToken });
+      if ((j.photoUrl || res.photo) && !load('cn.avatar', '')) save('cn.avatar', 'google');
+      if (!load('cn.name', '')) save('cn.name', (res.name || j.displayName || '').split(' ')[0].slice(0, 14));
+      renderHome(); showProfile(tx('Giriş yapıldı ✅'));
+    } catch (e) { loginError(e.message); }
+  };
+  native.googleSignIn(GOOGLE_WEB_CLIENT_ID);
+}
+function loginError(msg) {
+  modal(tx('Giriş yapılamadı 😕'), [make('p', '', tx('İnterneti kontrol edip tekrar dene.')), make('p', 'note', `${tx('Teknik not')}: ${msg}`)],
+    [[tx('Tekrar dene'), googleLogin, true], [tx('Kapat'), renderHome]]);
+}
+function googleLogout() {
+  localStorage.removeItem('cn.user');
+  if (native && native.googleSignOut) native.googleSignOut();
+  renderHome(); showProfile();
+}
+function deleteAccount() {
+  modal(tx('Hesap silinsin mi? 🗑️'), [make('p', '', tx('Google hesabınla oyuna bağlı hesabın kalıcı olarak silinir. Telefondaki rekorların kalır.'))],
+    [[tx('Vazgeç'), showProfile, true], [tx('Kalıcı olarak sil'), async () => {
+      modal(tx('Siliniyor…'), [make('span', 'disc')], []);
+      try { await authApi('accounts:delete', { idToken: await freshToken() }); googleLogout(); }
+      catch (e) { loginError(e.message); }
+    }]]);
+}
+function showProfile(notice) {
+  const name = field(tx('Adın'), load('cn.name', ''));
+  name.maxLength = 14;
+  const keep = () => { if (name.value.trim()) save('cn.name', name.value.trim().slice(0, 14)); };
+  const u = load('cn.user', null), nodes = [];
+  if (typeof notice === 'string') nodes.push(make('p', '', notice));
+  nodes.push(avatarEl(myAvatar(), 'big'), make('h3', '', '🎭 ' + tx('Avatarın')), avatarPicker(() => { keep(); showProfile(); }),
+    make('h3', '', '✏️ ' + tx('Oyundaki adın')), name, make('h3', '', 'Google'));
+  if (u) {
+    nodes.push(make('p', '', tx('Bağlı hesap: {e}', { e: u.email || u.gname })));
+    const out = make('button', 'btn ghost', tx('Çıkış yap')); out.onclick = () => { keep(); googleLogout(); };
+    const del = make('button', 'btn ghost', tx('Hesabımı sil 🗑️')); del.onclick = () => { keep(); deleteAccount(); };
+    nodes.push(out, del);
+  } else if (loginReady()) {
+    const g = make('button', 'btn duel', tx('Google ile giriş yap')); g.onclick = () => { keep(); googleLogin(); };
+    nodes.push(make('p', 'note', tx('Giriş yapınca adın ve e-postan sadece hesabını tanımak için kullanılır.')), g);
+  } else {
+    nodes.push(make('p', 'note', tx('Google girişi bu sürümde henüz yok.')));
+  }
+  modal('👤 ' + tx('Profil'), nodes, [[tx('Kaydet'), () => { keep(); renderHome(); }, true]]);
 }
 
 applyLang();
@@ -1353,17 +1861,17 @@ applyLang();
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
-    sprites = []; for (const g of GL) for (const c of COL) for (const px of [7, 9, 11]) sprites.push({ img: sprite(g, c, px), px });
-    const want = Math.min(320, Math.round(W * H / 1500));
+    sprites = []; for (const g of GL) for (const c of COL) for (const px of [13, 16, 20]) sprites.push({ img: sprite(g, c, px), px });
+    const want = Math.min(150, Math.round(W * H / 3600));
     while (notes.length < want) {
       const sp = sprites[Math.floor(Math.random() * sprites.length)], a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 12;
-      notes.push({ x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: sp.px * 0.45, si: sprites.indexOf(sp), al: .22 + Math.random() * .3, rot: (Math.random() - .5) * .6 });
+      notes.push({ x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: sp.px * 0.45, si: sprites.indexOf(sp), al: .3 + Math.random() * .3, rot: (Math.random() - .5) * .6 });
     }
     notes.length = want;
     for (const n of notes) { n.x = Math.min(n.x, W - n.r); n.y = Math.min(n.y, H - n.r); n.si = Math.min(n.si, sprites.length - 1); }
   }
   function collide() {
-    const cell = 16, grid = new Map();
+    const cell = 30, grid = new Map();
     for (const n of notes) { const k = (Math.floor(n.x / cell) << 12) | Math.floor(n.y / cell); (grid.get(k) || grid.set(k, []).get(k)).push(n); }
     for (const n of notes) {
       const gx = Math.floor(n.x / cell), gy = Math.floor(n.y / cell);
@@ -1402,6 +1910,7 @@ applyLang();
   }
   addEventListener('resize', size); size(); requestAnimationFrame(t => { last = t; frame(t); });
 })();
+
 </script>
 <script>
 /* iOS sesi ancak dokunuşla açar: ilk dokunuşta çalar kilidini aç */
