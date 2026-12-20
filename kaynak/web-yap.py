@@ -21,6 +21,28 @@ if (!window.Nagme) window.Nagme = {
     s.src = url + (url.includes('?') ? '&' : '?') + 'output=jsonp&callback=' + cb;
     document.head.appendChild(s);
   },
+  /* Google girişi (web): Google Identity Services düğmesi → kimlik jetonu → aynı Firebase REST akışı */
+  googleSignIn(clientId) {
+    const send = o => window.onGoogleLogin && window.onGoogleLogin(JSON.stringify(o));
+    const go = () => {
+      try {
+        google.accounts.id.initialize({ client_id: clientId, ux_mode: 'popup', use_fedcm_for_prompt: true, callback: r => {
+          let p = {}; try { p = JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) {}
+          send({ ok: true, idToken: r.credential, email: p.email || '', name: p.name || '', photo: p.picture || '' });
+        } });
+        const box = document.createElement('div'); box.style.cssText = 'display:flex;justify-content:center;min-height:44px';
+        const card = document.getElementById('card'), last = card.querySelector('.btn');
+        card.insertBefore(box, last);
+        google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: document.documentElement.lang || 'tr' });
+        google.accounts.id.prompt();
+      } catch (e) { send({ ok: false, error: 'gis ' + e.message }); }
+    };
+    if (window.google && google.accounts && google.accounts.id) return go();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = go; s.onerror = () => send({ ok: false, error: 'Google betiği yüklenemedi' });
+    document.head.appendChild(s);
+  },
+  googleSignOut() { try { google.accounts.id.disableAutoSelect(); } catch (e) {} },
   share(text) {
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
