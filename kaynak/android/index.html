@@ -177,7 +177,6 @@ body{background:radial-gradient(120% 80% at 50% 0,#fbf4e4,var(--paper) 58%,#e8d9
 .pick button,.btn.opt{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.13),0 0 0 1.5px rgba(20,35,58,.13) inset}
 .profile,.corner,.hud button,.now,.song,.scores div{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.1),0 0 0 1.5px rgba(20,35,58,.12) inset}
 .pick button[aria-pressed="true"]{background:var(--plum);color:#fff;box-shadow:3px 3px 0 var(--gold)}
-#sources{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body>
@@ -1101,7 +1100,7 @@ const MODES = {
   quiz: { name: '🎤 Eşleştir + Bil', desc: 'Eşi bulunca şarkının adını da bil: taş altın olur, çift puan ✨' },
   finish: { name: '🎵 Hangi şarkı?', desc: '10 soru, 4 şık. Ne kadar hızlı bilirsen o kadar puan ⚡' }
 };
-const SOURCES = { genres: '🎼 Türler', sounds: '🔊 Sesler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };
+const SOURCES = { genres: '🎼 Türler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };
 const QUESTIONS = 10, QTIME = 10000;
 let mode = load('cn.mode', 'match');
 if (!MODES[mode]) mode = 'match';
@@ -1110,7 +1109,7 @@ const isReal = k => GENRES[k] && !GENRES[k].mix && k !== 'custom';
 const scored = m => m !== 'match';
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-function setGenre(k) { genre = k; save('cn.genre', k); if (isReal(k)) save(GENRES[k].fx ? 'cn.lastfx' : 'cn.lastgenre', k); renderHome(); }
+function setGenre(k) { genre = k; save('cn.genre', k); if (isReal(k)) save('cn.lastgenre', k); renderHome(); }
 
 /* Ana ekran */
 function renderHome() {
@@ -1120,17 +1119,17 @@ function renderHome() {
     b.setAttribute('aria-pressed', key === mode);
     b.onclick = () => { mode = key; save('cn.mode', key); renderHome(); }; return b;
   }));
-  const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : GENRES[genre].fx ? 'sounds' : 'genres';
+  const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : 'genres';
   $('#modedesc').textContent = tx(MODES[mode].desc);
   $('#sources').replaceChildren(...Object.entries(SOURCES).map(([key, name]) => {
     const b = make('button', '', tx(name)); b.setAttribute('aria-pressed', key === src);
     b.onclick = () => {
-      setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key === 'sounds' ? load('cn.lastfx', 'rhythm') : key);
+      setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key);
       if (key === 'custom' && GENRES.custom.artists.length < 2) editList();
     }; return b;
   }));
-  $('#genres').hidden = src !== 'genres' && src !== 'sounds';
-  $('#genres').replaceChildren(...Object.keys(GENRES).filter(k => isReal(k) && !GENRES[k].fx === (src !== 'sounds')).map(key => {
+  $('#genres').hidden = src !== 'genres';
+  $('#genres').replaceChildren(...Object.keys(GENRES).filter(isReal).map(key => {
     const b = make('button', '', tx(GENRES[key].name)); b.setAttribute('aria-pressed', key === genre);
     b.onclick = () => setGenre(key); return b;
   }));
