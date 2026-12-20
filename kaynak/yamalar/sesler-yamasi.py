@@ -21,7 +21,6 @@ body{background:radial-gradient(120% 80% at 50% 0,#fbf4e4,var(--paper) 58%,#e8d9
 .pick button,.btn.opt{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.13),0 0 0 1.5px rgba(20,35,58,.13) inset}
 .profile,.corner,.hud button,.now,.song,.scores div{background:#fffdf7;box-shadow:0 2px 0 rgba(20,35,58,.1),0 0 0 1.5px rgba(20,35,58,.12) inset}
 .pick button[aria-pressed="true"]{background:var(--plum);color:#fff;box-shadow:3px 3px 0 var(--gold)}
-#sources{grid-template-columns:1fr 1fr}
 </style>''')
 
 # 2) Notalar: daha büyük, biraz daha seyrek (tarz aynı)
@@ -68,16 +67,7 @@ rep("function begin(c, songs, order, duel) {\n",
     "function begin(c, songs, order, duel) {\n"
     "  songs = songs.map(s => s.fx ? Object.assign(FxSounds.song(s.fx, lang, tx(GENRES[c.genre] ? GENRES[c.genre].name : '')), { preview: duel ? '' : s.preview }) : s);\n")
 
-# 6) Ana ekran: 🔊 Sesler sekmesi
-rep("const SOURCES = { genres: '🎼 Türler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };",
-    "const SOURCES = { genres: '🎼 Türler', sounds: '🔊 Sesler', mix: '🎲 Karışık', custom: '🤝 Kendi Listem' };")
-rep("if (isReal(k)) save('cn.lastgenre', k);", "if (isReal(k)) save(GENRES[k].fx ? 'cn.lastfx' : 'cn.lastgenre', k);")
-rep("const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : 'genres';",
-    "const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : GENRES[genre].fx ? 'sounds' : 'genres';")
-rep("setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key);",
-    "setGenre(key === 'genres' ? load('cn.lastgenre', 'pop90') : key === 'sounds' ? load('cn.lastfx', 'rhythm') : key);")
-rep("$('#genres').hidden = src !== 'genres';\n  $('#genres').replaceChildren(...Object.keys(GENRES).filter(isReal).map(key => {",
-    "$('#genres').hidden = src !== 'genres' && src !== 'sounds';\n  $('#genres').replaceChildren(...Object.keys(GENRES).filter(k => isReal(k) && !GENRES[k].fx === (src !== 'sounds')).map(key => {")
+# 6) Ana ekran: ses kategorileri Türler'in içinde, pop/rock gibi (ayrı sekme yok; kullanıcı isteği)
 rep("  $('#howto').hidden = !$('#howto').textContent;\n}",
     "  $('#howto').hidden = !$('#howto').textContent;\n"
     "  $('.startbar .note').textContent = tx(GENRES[genre].fx ? 'İnternetsiz çalışır · Sesler telefonda üretilir' : 'İnternet gerekir · Şarkı kesitleri: Deezer');\n}")
